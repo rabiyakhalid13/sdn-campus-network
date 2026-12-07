@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project virtual environments and generated Mininet/experiment output
+.venv/
+results/raw/*
+!results/raw/.gitkeep
+results/reports/figures/*
+!results/reports/figures/.gitkeep
+docs/environment.txt
