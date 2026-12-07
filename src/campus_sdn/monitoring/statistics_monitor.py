@@ -92,6 +92,23 @@ class StatisticsMonitor:
 
         return results
 
+    def update_graph_utilization(self, graph, results, port_to_neighbor):
+
+        for key, utilization in results.items():
+
+            switch_id, port_no = key
+
+            if key not in port_to_neighbor:
+                continue
+
+            neighbor_id = port_to_neighbor[key]
+
+            graph.set_utilization(
+                switch_id,
+                neighbor_id,
+                utilization
+            )
+
 
     def update_port_stats(self, switch_id, port_no,
                           tx_bytes, timestamp, capacity_mbps):

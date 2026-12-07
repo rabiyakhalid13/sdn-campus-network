@@ -168,6 +168,41 @@ class TestStatisticsMonitor(unittest.TestCase):
 
         self.assertEqual(len(results), 2)
 
+    def test_update_graph_utilization(self):
+
+        monitor = StatisticsMonitor()
+
+        graph = Mock()
+
+        results = {
+            (1, 2): 0.4,
+            (3, 4): 0.7,
+            (5, 1): 0.2
+        }
+
+        port_to_neighbor = {
+            (1, 2): 3,
+            (3, 4): 1
+        }
+
+        monitor.update_graph_utilization(
+            graph,
+            results,
+            port_to_neighbor
+        )
+
+        graph.set_utilization.assert_any_call(
+            1, 3, 0.4
+        )
+
+        graph.set_utilization.assert_any_call(
+            3, 1, 0.7
+        )
+
+        self.assertEqual(
+            graph.set_utilization.call_count, 2
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
