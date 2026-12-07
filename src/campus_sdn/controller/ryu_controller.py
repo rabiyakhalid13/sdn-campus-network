@@ -207,6 +207,52 @@ class CampusController(app_manager.RyuApp):
 
     # ---------- Dinnar's public integration hooks ----------
 
+    def build_port_mappings(self):
+
+        port_capacities = {}
+        port_to_neighbor = {}
+        port_to_peer = {}
+
+        # Obtain link capacities from Hassan's configuration
+        link_capacities = {}
+
+        for a, b, bw, delay, kind in SWITCH_LINKS:
+
+            switch1 = int(DPIDS[a], 16)
+            switch2 = int(DPIDS[b], 16)
+
+            link_capacities[(switch1, switch2)] = bw
+            link_capacities[(switch2, switch1)] = bw
+
+        # Obtain actual port numbers from the discovered graph
+        for link in self.graph.links:
+
+            if not link.up:
+                continue
+
+            s1 = link.switch1
+            s2 = link.switch2
+
+            p1 = link.port_on_1
+            p2 = link.port_on_2
+
+            capacity = link_capacities.get((s1, s2))
+
+            if capacity is None:
+                continue
+
+            # Direction: switch1 to switch2
+            port_capacities[(s1, p1)] = capacity
+            port_to_neighbor[(s1, p1)] = s2
+            port_to_peer[(s1, p1)] = (s2, p2)
+
+            # Direction: switch2 to switch1
+            port_capacities[(s2, p2)] = capacity
+            port_to_neighbor[(s2, p2)] = s1
+            port_to_peer[(s2, p2)] = (s1, p1)
+
+        return port_capacities, port_to_neighbor, port_to_peer
+
     def set_utilization(self, switch1, switch2, value):
         """Update ONE direction with utilization as a fraction, not percent."""
         value = float(value)
