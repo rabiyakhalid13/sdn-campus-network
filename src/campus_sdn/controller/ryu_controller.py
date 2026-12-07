@@ -252,6 +252,45 @@ class CampusController(app_manager.RyuApp):
             port_to_peer[(s2, p2)] = (s1, p1)
 
         return port_capacities, port_to_neighbor, port_to_peer
+    
+    @set_ev_cls(ofp_event.EventOFPPortStatsReply, MAIN_DISPATCHER)
+    def port_stats_reply(self, ev):
+
+        msg = ev.msg
+
+        switch_id = msg.datapath.id
+
+        # Ignore replies from disconnected or outdated connections
+        if self.datapaths.get(switch_id) is not msg.datapath:
+            return
+
+        # Obtain current topology mappings
+        port_capacities, port_to_neighbor, port_to_peer = (
+            self.build_port_mappings()
+        )
+
+        # Calculate utilization from the received statistics
+        results = self.stats_monitor.process_port_stats_reply(
+            msg,
+            port_capacities
+        )
+
+        # Update directional utilization in the network graph
+        for key, utilization in results.items():
+
+            src_switch, src_port = key
+
+            dst_switch = port_to_neighbor.get(key)
+
+            if dst_switch is None:
+                continue
+
+            self.set_utilization(
+                src_switch,
+                dst_switch,
+                utilization
+            )
+
 
     def set_utilization(self, switch1, switch2, value):
         """Update ONE direction with utilization as a fraction, not percent."""
