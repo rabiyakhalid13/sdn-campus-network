@@ -45,6 +45,18 @@ class StatisticsMonitor:
 
         datapath.send_msg(request)
     
+    def poll_statistics(self, datapaths, interval=1):
+
+        from ryu.lib import hub
+
+        while True:
+
+            for datapath in list(datapaths.values()):
+
+                self.request_port_stats(datapath)
+
+            hub.sleep(interval)
+
 
     def update_port_stats(self, switch_id, port_no,
                           tx_bytes, timestamp, capacity_mbps):
