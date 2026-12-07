@@ -27,10 +27,41 @@ def calculate_utilization(throughput, capacity_mbps):
     return max(0.0, min(utilization, 1.0))
 
 
+
 class StatisticsMonitor:
 
     def __init__(self):
         self.previous_stats = {}
+
+    def reset_port(self, switch_id, port_no):
+
+        key = (switch_id, port_no)
+
+        self.previous_stats.pop(key, None)
+
+    def reset_switch(self, switch_id):
+
+        for key in list(self.previous_stats):
+
+            if key[0] == switch_id:
+
+                self.previous_stats.pop(key, None)
+
+
+    def reset_port(self, switch_id, port_no):
+
+        key = (switch_id, port_no)
+
+        self.previous_stats.pop(key, None)
+
+    def reset_switch(self, switch_id):
+
+        for key in list(self.previous_stats):
+
+            if key[0] == switch_id:
+
+                self.previous_stats.pop(key, None)
+
     
     def request_port_stats(self, datapath):
 

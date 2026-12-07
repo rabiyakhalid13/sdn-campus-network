@@ -203,6 +203,30 @@ class TestStatisticsMonitor(unittest.TestCase):
             graph.set_utilization.call_count, 2
         )
 
+    def test_reset_statistics(self):
+
+        monitor = StatisticsMonitor()
+
+        monitor.update_port_stats(1, 1, 100000, 0, 10)
+        monitor.update_port_stats(1, 2, 200000, 0, 10)
+        monitor.update_port_stats(2, 1, 300000, 0, 10)
+
+        monitor.reset_port(1, 1)
+
+        self.assertNotIn((1, 1), monitor.previous_stats)
+        self.assertIn((1, 2), monitor.previous_stats)
+
+        monitor.reset_switch(1)
+
+        self.assertNotIn((1, 2), monitor.previous_stats)
+        self.assertIn((2, 1), monitor.previous_stats)
+
+        result = monitor.update_port_stats(
+            1, 1, 500000, 5, 10
+        )
+
+        self.assertIsNone(result)
+
 
 if __name__ == "__main__":
     unittest.main()
