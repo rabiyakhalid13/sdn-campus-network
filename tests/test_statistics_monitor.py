@@ -107,6 +107,67 @@ class TestStatisticsMonitor(unittest.TestCase):
                 # Verify the one-second polling interval
                 fake_lib.hub.sleep.assert_called_once_with(1)
 
+    def test_process_port_stats_reply(self):
+
+        from unittest.mock import patch
+
+        monitor = StatisticsMonitor()
+
+        # Define the capacity of monitored ports
+        port_capacities = {
+            (1, 1): 10,
+            (1, 2): 20
+        }
+
+        # Create a simulated OpenFlow reply
+        msg = Mock()
+        msg.datapath.id = 1
+
+        # First readings
+        msg.body = [
+            Mock(port_no=1, tx_bytes=100000),
+            Mock(port_no=2, tx_bytes=200000),
+            Mock(port_no=3, tx_bytes=300000)
+        ]
+
+        with patch(
+            "campus_sdn.monitoring.statistics_monitor.time.monotonic",
+            return_value=10.0
+        ):
+
+            first_results = monitor.process_port_stats_reply(
+                msg, port_capacities
+            )
+
+        # No utilization available on first reading
+        self.assertEqual(first_results, {})
+
+        # Second readings
+        msg.body = [
+            Mock(port_no=1, tx_bytes=600000),
+            Mock(port_no=2, tx_bytes=2200000),
+            Mock(port_no=3, tx_bytes=800000)
+        ]
+
+        with patch(
+            "campus_sdn.monitoring.statistics_monitor.time.monotonic",
+            return_value=12.0
+        ):
+
+            results = monitor.process_port_stats_reply(
+                msg, port_capacities
+            )
+
+        # Verify utilization calculations
+        self.assertAlmostEqual(results[(1, 1)], 0.2)
+        self.assertAlmostEqual(results[(1, 2)], 0.4)
+
+        # Verify unmonitored port is ignored
+        self.assertNotIn((1, 3), results)
+        self.assertNotIn((1, 3), monitor.previous_stats)
+
+        self.assertEqual(len(results), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
