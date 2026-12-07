@@ -1,3 +1,4 @@
+import time
 
 def calculate_throughput(previous_bytes, current_bytes, elapsed_time):
 
@@ -56,6 +57,40 @@ class StatisticsMonitor:
                 self.request_port_stats(datapath)
 
             hub.sleep(interval)
+
+    def process_port_stats_reply(self, msg, port_capacities):
+
+        switch_id = msg.datapath.id
+
+        timestamp = time.monotonic()
+
+        results = {}
+
+        for stat in msg.body:
+
+            port_no = stat.port_no
+            tx_bytes = stat.tx_bytes
+
+            key = (switch_id, port_no)
+
+            # Ignore ports that are not being monitored
+            if key not in port_capacities:
+                continue
+
+            capacity_mbps = port_capacities[key]
+
+            utilization = self.update_port_stats(
+                switch_id,
+                port_no,
+                tx_bytes,
+                timestamp,
+                capacity_mbps
+            )
+
+            if utilization is not None:
+                results[key] = utilization
+
+        return results
 
 
     def update_port_stats(self, switch_id, port_no,
