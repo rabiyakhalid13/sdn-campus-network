@@ -26,6 +26,7 @@ from campus_sdn.controller.host_tracker import HostTracker
 from campus_sdn.controller.packet_filter import should_ignore
 from campus_sdn.controller.correctness import graph_matches
 from campus_sdn.controller.flow_manager import FlowManager
+from campus_sdn.monitoring.statistics_monitor import StatisticsMonitor
 from campus_sdn.topology.config import DPIDS, SWITCHES, SWITCH_LINKS, HOST_LINKS
 
 
@@ -40,6 +41,10 @@ class CampusController(app_manager.RyuApp):
         self.port_inventory = {}
         self.down_ports = set()
         self.flows = FlowManager(self.graph, self.datapaths)
+
+
+        self.stats_monitor = StatisticsMonitor()
+
         self.policy_name = os.environ.get("CAMPUS_ROUTING_POLICY", "hop_count")
         self.weight_fn = weight_fn_for(self.policy_name)
 
@@ -61,6 +66,13 @@ class CampusController(app_manager.RyuApp):
         self.barriers = {}
         self.next_job = 0
         self.maintenance_thread = hub.spawn(self._maintenance)
+
+        self.stats_thread = hub.spawn(
+            self.stats_monitor.poll_statistics,
+            self.datapaths,
+            1
+        )
+
         self.logger.info("Routing policy: %s", self.policy_name)
 
     # ---------- switch setup and topology ----------
