@@ -27,6 +27,7 @@ from campus_sdn.controller.packet_filter import should_ignore
 from campus_sdn.controller.correctness import graph_matches
 from campus_sdn.controller.flow_manager import FlowManager
 from campus_sdn.monitoring.statistics_monitor import StatisticsMonitor
+from campus_sdn.monitoring.csv_logger import CSVLogger
 from campus_sdn.topology.config import DPIDS, SWITCHES, SWITCH_LINKS, HOST_LINKS
 
 
@@ -44,6 +45,13 @@ class CampusController(app_manager.RyuApp):
 
 
         self.stats_monitor = StatisticsMonitor()
+
+        self.csv_logger = CSVLogger(
+            os.environ.get(
+                "CAMPUS_UTILIZATION_CSV",
+                "results/link_utilization.csv"
+            )
+        )
 
         self.policy_name = os.environ.get("CAMPUS_ROUTING_POLICY", "hop_count")
         self.weight_fn = weight_fn_for(self.policy_name)
@@ -194,6 +202,7 @@ class CampusController(app_manager.RyuApp):
         dp = ev.datapath
         if ev.state == MAIN_DISPATCHER and dp.id in self.expected_switches:
             self.datapaths[dp.id] = dp
+            self.stats_monitor.reset_switch(dp.id)
         elif ev.state == DEAD_DISPATCHER and self.datapaths.get(dp.id) is dp:
             del self.datapaths[dp.id]
             self.flows.invalidate_switch(dp.id)
@@ -253,43 +262,51 @@ class CampusController(app_manager.RyuApp):
 
         return port_capacities, port_to_neighbor, port_to_peer
     
+    
     @set_ev_cls(ofp_event.EventOFPPortStatsReply, MAIN_DISPATCHER)
     def port_stats_reply(self, ev):
 
         msg = ev.msg
-
         switch_id = msg.datapath.id
 
-        # Ignore replies from disconnected or outdated connections
         if self.datapaths.get(switch_id) is not msg.datapath:
             return
 
-        # Obtain current topology mappings
         port_capacities, port_to_neighbor, port_to_peer = (
             self.build_port_mappings()
         )
 
-        # Calculate utilization from the received statistics
         results = self.stats_monitor.process_port_stats_reply(
             msg,
             port_capacities
         )
 
-        # Update directional utilization in the network graph
+        timestamp = time.time()
+
         for key, utilization in results.items():
 
             src_switch, src_port = key
 
-            dst_switch = port_to_neighbor.get(key)
-
-            if dst_switch is None:
+            if key not in port_to_peer:
                 continue
+
+            dst_switch, dst_port = port_to_peer[key]
 
             self.set_utilization(
                 src_switch,
                 dst_switch,
                 utilization
             )
+
+            self.csv_logger.log_utilization(
+                timestamp,
+                src_switch,
+                src_port,
+                dst_switch,
+                dst_port,
+                utilization
+            )
+
 
 
     def set_utilization(self, switch1, switch2, value):
@@ -323,6 +340,21 @@ class CampusController(app_manager.RyuApp):
         """
         affected = self.lookup_flows_on_link(switch1, switch2)
         self.graph.set_link_down(switch1, switch2)
+
+        for link in self.graph.links:
+
+            if {link.switch1, link.switch2} == {switch1, switch2}:
+
+                self.stats_monitor.reset_port(
+                    link.switch1,
+                    link.port_on_1
+                )
+
+                self.stats_monitor.reset_port(
+                    link.switch2,
+                    link.port_on_2
+                )
+
         for record in affected:
             self.flows.delete_record(record["cookie"])
         self._cancel_invalid_jobs()
