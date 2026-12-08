@@ -27,6 +27,7 @@ from campus_sdn.controller.packet_filter import should_ignore
 from campus_sdn.controller.correctness import graph_matches
 from campus_sdn.controller.flow_manager import FlowManager
 from campus_sdn.monitoring.statistics_monitor import StatisticsMonitor
+from campus_sdn.monitoring.dashboard import TerminalDashboard
 from campus_sdn.monitoring.csv_logger import CSVLogger
 from campus_sdn.topology.config import DPIDS, SWITCHES, SWITCH_LINKS, HOST_LINKS
 
@@ -73,6 +74,8 @@ class CampusController(app_manager.RyuApp):
         self.pending = {}
         self.barriers = {}
         self.next_job = 0
+        self.dashboard = TerminalDashboard()
+        self.dashboard_enabled = os.environ.get("CAMPUS_DASHBOARD") == "1"
         self.maintenance_thread = hub.spawn(self._maintenance)
 
         self.stats_thread = hub.spawn(
@@ -149,6 +152,7 @@ class CampusController(app_manager.RyuApp):
             if {link.switch1, link.switch2} == {a.dpid, b.dpid}:
                 existing = link
                 break
+        was_down = existing is not None and not existing.up
         if existing is None:
             self.graph.add_link(a.dpid, b.dpid, a.port_no, b.port_no)
             existing = self.graph.links[-1]
@@ -160,6 +164,8 @@ class CampusController(app_manager.RyuApp):
             (a.dpid, a.port_no) not in self.down_ports
             and (b.dpid, b.port_no) not in self.down_ports
         )
+        if was_down and existing.up:
+            self.dashboard.link_event(a.dpid, b.dpid, "restored")
         self._refresh_ports()
         if not self.discovery_complete:
             if (graph_matches(self.graph, self.expected_switches, self.expected_links)
@@ -205,10 +211,12 @@ class CampusController(app_manager.RyuApp):
             self.stats_monitor.reset_switch(dp.id)
         elif ev.state == DEAD_DISPATCHER and self.datapaths.get(dp.id) is dp:
             del self.datapaths[dp.id]
+            self.dashboard.event(f"Switch {self.dashboard.names[dp.id]} disconnected")
             self.flows.invalidate_switch(dp.id)
             self._cancel_jobs_for_switch(dp.id)
             for link in self.graph.links:
-                if dp.id in (link.switch1, link.switch2):
+                if link.up and dp.id in (link.switch1, link.switch2):
+                    self.dashboard.link_event(link.switch1, link.switch2, "down")
                     link.up = False
             for mac, location in list(self.hosts.hosts.items()):
                 if location[0] == dp.id:
@@ -317,6 +325,7 @@ class CampusController(app_manager.RyuApp):
         if (switch1, switch2) not in self.graph.util:
             raise ValueError("Unknown directed link")
         self.graph.set_utilization(switch1, switch2, value)
+        self.dashboard.sample_times[(switch1, switch2)] = time.monotonic()
 
     def lookup_flows_on_link(self, switch1, switch2):
         return self.flows.lookup_flows_on_link(switch1, switch2)
@@ -336,12 +345,14 @@ class CampusController(app_manager.RyuApp):
     def handle_link_failure(self, switch1, switch2):
         """Replace routes crossing the failed cable as soon as it goes down."""
         affected = self.lookup_flows_on_link(switch1, switch2)
-        self.graph.set_link_down(switch1, switch2)
 
         for link in self.graph.links:
 
             if {link.switch1, link.switch2} == {switch1, switch2}:
 
+                if link.up:
+                    self.dashboard.link_event(switch1, switch2, "down")
+                link.up = False
                 self.stats_monitor.reset_port(
                     link.switch1,
                     link.port_on_1
@@ -475,6 +486,8 @@ class CampusController(app_manager.RyuApp):
         forward = shortest_path(self.graph, source[0], destination[0], self.weight_fn)
         reverse = shortest_path(self.graph, destination[0], source[0], self.weight_fn)
         if not forward or not reverse:
+            if data is None:
+                self.dashboard.event(f"No backup route for {source_mac} / {destination_mac}")
             self.logger.warning("No bidirectional path for %s -> %s", source_mac, destination_mac)
             return
         try:
@@ -482,6 +495,8 @@ class CampusController(app_manager.RyuApp):
                 forward, reverse, source_mac, destination_mac, source[1], destination[1]
             )
         except (ValueError, KeyError) as exc:
+            if data is None:
+                self.dashboard.event(f"Recovery install failed for {source_mac} / {destination_mac}")
             self.logger.warning("Cannot install path: %s", exc)
             return
 
@@ -520,6 +535,9 @@ class CampusController(app_manager.RyuApp):
             return
         for key in job["waiting"]:
             self.barriers.pop(key, None)
+        if job["data"] is None:
+            outcome = "confirmed" if success else "cancelled"
+            self.dashboard.event(f"Recovery {outcome} for {' / '.join(job['pair'])}")
         if success:
             if job["data"] is not None:
                 self._release_packet(job)
@@ -559,10 +577,14 @@ class CampusController(app_manager.RyuApp):
         self._cancel_jobs_for_switch(ev.msg.datapath.id)
 
     def _maintenance(self):
+        next_dashboard = 0
         while True:
             now = time.monotonic()
             for job_id, job in list(self.pending.items()):
                 if now > job["deadline"]:
                     self.logger.warning("Installation barrier timeout")
                     self._finish_job(job_id, False)
+            if self.dashboard_enabled and now >= next_dashboard:
+                self.logger.info("\n%s", self.dashboard.render(self))
+                next_dashboard = now + 5
             hub.sleep(1)

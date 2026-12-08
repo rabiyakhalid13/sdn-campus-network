@@ -61,7 +61,7 @@ Run these commands in the shared Ubuntu VM from the repository root:
 ```bash
 bash scripts/setup_ubuntu.sh
 python3 scripts/validate_topology.py
-python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 The offline topology check should report 10 switches, 8 hosts, 17 inter-switch
@@ -69,8 +69,20 @@ links, 8 host links and two link-disjoint example paths between `h1` and `h5`.
 
 ## Start the network
 
-First start the team's Ryu application using the actual command supplied by
-Rabiya. Then start Mininet:
+From the repository root, start the controller with the F8 terminal dashboard:
+
+```bash
+PYTHONPATH=src CAMPUS_DASHBOARD=1 ryu-manager --observe-links --ofp-tcp-listen-port 6653 src/campus_sdn/controller/ryu_controller.py
+```
+
+Every five seconds the controller prints switch connectivity, link ports and
+directional transmit utilization, IPv4 routes, and the ten most recent events.
+Forward follows the displayed left-to-right link order. A dash means no current
+measurement is available. A sample older than five seconds is marked stale.
+Routes become active after the switches acknowledge installation. Omit
+`CAMPUS_DASHBOARD=1` for the usual controller logs.
+
+In a second terminal, start Mininet:
 
 ```bash
 sudo .venv/bin/python src/campus_sdn/topology/mininet_topology.py \
@@ -78,8 +90,6 @@ sudo .venv/bin/python src/campus_sdn/topology/mininet_topology.py \
 ```
 
 At the Mininet prompt, run `pingall`; the required result is 0% packet loss.
-The controller entry point is not included yet, so the topology is not an
-end-to-end demo until that module is integrated.
 
 ## Run experiments
 

@@ -7,6 +7,7 @@ from unittest.mock import Mock
 from campus_sdn.controller.flow_manager import FlowManager
 from campus_sdn.controller.host_tracker import HostTracker
 from campus_sdn.controller.network_graph import Graph
+from campus_sdn.monitoring.dashboard import TerminalDashboard
 from campus_sdn.monitoring.statistics_monitor import StatisticsMonitor
 
 try:
@@ -21,6 +22,7 @@ except ModuleNotFoundError as error:
 class RecoveryTests(unittest.TestCase):
     def setUp(self):
         c = self.controller = object.__new__(CampusController)
+        c.dashboard = TerminalDashboard()
         c.graph = Graph()
         c.datapaths = {}
         for switch in (1, 2, 3):
@@ -68,7 +70,39 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(set(c.flows.records), cookies)
         self.acknowledge()
         self.assertFalse(c.pending)
+        self.assertEqual(sum("Link " in event for event in c.dashboard.events), 1)
+        self.assertIn("Recovery confirmed", c.dashboard.events[-1])
         c._release_packet.assert_not_called()
+
+    def test_dashboard_tracks_failure_confirmation_and_rediscovery(self):
+        c = self.controller
+        c.expected_links = [(1, 2), (1, 3), (2, 3)]
+        c.policy_name = "hop_count"
+        c.discovery_complete = True
+        c._refresh_ports = Mock()
+        link = SimpleNamespace(src=SimpleNamespace(dpid=1, port_no=2),
+                               dst=SimpleNamespace(dpid=2, port_no=1))
+        event = SimpleNamespace(link=link)
+
+        self.acknowledge()
+        c.set_utilization(1, 2, 0.25)
+        self.assertIn("25.0% / --", c.dashboard.render(c))
+        c.link_delete(event)
+        during = c.dashboard.render(c)
+        self.assertIn("Link c1 -- c2 down", during)
+        self.assertIn(f"pending  {self.a} -> {self.b}  c1 -> d1 -> c2", during)
+        self.assertNotIn("Recovery confirmed", during)
+
+        self.acknowledge()
+        after = c.dashboard.render(c)
+        self.assertIn(f"active   {self.a} -> {self.b}  c1 -> d1 -> c2", after)
+        self.assertIn("Recovery confirmed", after)
+        c.link_add(event)
+        c.link_add(event)
+        restored = c.dashboard.render(c)
+        self.assertEqual(restored.count("Link c1 -- c2 restored"), 1)
+        self.assertNotIn("25.0%", restored)
+        self.assertRegex(restored, r"c1:2 -- c2:1 +up +-- / --")
 
     def test_partition_during_installation_cleans_pending_routes(self):
         c = self.controller
