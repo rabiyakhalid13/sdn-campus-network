@@ -334,10 +334,7 @@ class CampusController(app_manager.RyuApp):
             self.flows.delete_record(cookie)
 
     def handle_link_failure(self, switch1, switch2):
-        """Invalidate affected rules. Subsequent traffic triggers rerouting.
-
-        This is a REACTIVE baseline, not Dinnar's proactive recovery module.
-        """
+        """Replace routes crossing the failed cable as soon as it goes down."""
         affected = self.lookup_flows_on_link(switch1, switch2)
         self.graph.set_link_down(switch1, switch2)
 
@@ -355,12 +352,16 @@ class CampusController(app_manager.RyuApp):
                     link.port_on_2
                 )
 
+        pairs = set()
         for record in affected:
+            pairs.add(tuple(sorted((record["source_mac"], record["destination_mac"]))))
             self.flows.delete_record(record["cookie"])
         self._cancel_invalid_jobs()
-        if affected:
-            self.logger.info("Link %s-%s down: invalidated %s directional paths",
-                             switch1, switch2, len(affected))
+        for source_mac, destination_mac in sorted(pairs):
+            self._install_host_pair(source_mac, destination_mac)
+        if pairs:
+            self.logger.info("Link %s-%s down: %s host pairs affected",
+                             switch1, switch2, len(pairs))
         return affected
 
     # ---------- host learning and forwarding ----------
@@ -449,7 +450,6 @@ class CampusController(app_manager.RyuApp):
             if changed and old is not None:
                 self.flows.invalidate_host(eth.src)
                 self._cancel_invalid_jobs()
-        source = self.hosts.get_location(eth.src)
         destination = self.hosts.get_location(eth.dst)
 
         # ARP and unknown destinations use bounded controller edge delivery.
@@ -457,24 +457,29 @@ class CampusController(app_manager.RyuApp):
             if ingress in self._host_ports(dp.id):
                 self._edge_delivery(msg.data, dp.id, ingress)
             return
-        if source is None:
+        self._install_host_pair(eth.src, eth.dst, dp.id, msg.data)
+
+    def _install_host_pair(self, source_mac, destination_mac, ingress_switch=None, data=None):
+        source = self.hosts.get_location(source_mac)
+        destination = self.hosts.get_location(destination_mac)
+        if source is None or destination is None:
             return
         if source[1] not in self._host_ports(source[0]):
             return
         if destination[1] not in self._host_ports(destination[0]):
             return
-        pair = tuple(sorted((eth.src, eth.dst)))
+        pair = tuple(sorted((source_mac, destination_mac)))
         if any(job["pair"] == pair for job in self.pending.values()):
             return
 
         forward = shortest_path(self.graph, source[0], destination[0], self.weight_fn)
         reverse = shortest_path(self.graph, destination[0], source[0], self.weight_fn)
         if not forward or not reverse:
-            self.logger.warning("No bidirectional path for %s -> %s", eth.src, eth.dst)
+            self.logger.warning("No bidirectional path for %s -> %s", source_mac, destination_mac)
             return
         try:
             cookies = self.flows.install_bidirectional(
-                forward, reverse, eth.src, eth.dst, source[1], destination[1]
+                forward, reverse, source_mac, destination_mac, source[1], destination[1]
             )
         except (ValueError, KeyError) as exc:
             self.logger.warning("Cannot install path: %s", exc)
@@ -489,7 +494,7 @@ class CampusController(app_manager.RyuApp):
             "pair": pair, "cookies": cookies, "switches": switches,
             "waiting": set(), "deadline": time.monotonic() + 5,
             "forward": forward, "destination_port": destination[1],
-            "ingress_switch": dp.id, "data": bytes(msg.data),
+            "ingress_switch": ingress_switch, "data": bytes(data) if data is not None else None,
         }
         self.pending[job_id] = job
         requests = []
@@ -505,7 +510,7 @@ class CampusController(app_manager.RyuApp):
         for target, request in requests:
             target.send_msg(request)
         self.logger.info("Paths %s -> %s: forward=%s reverse=%s",
-                         eth.src, eth.dst, forward, reverse)
+                         source_mac, destination_mac, forward, reverse)
 
     # ---------- installation completion and flow records ----------
 
@@ -516,7 +521,8 @@ class CampusController(app_manager.RyuApp):
         for key in job["waiting"]:
             self.barriers.pop(key, None)
         if success:
-            self._release_packet(job)
+            if job["data"] is not None:
+                self._release_packet(job)
         else:
             for cookie in job["cookies"]:
                 self.flows.delete_record(cookie)
