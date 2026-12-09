@@ -47,15 +47,20 @@ class CampusController(app_manager.RyuApp):
 
         self.stats_monitor = StatisticsMonitor()
 
-        self.csv_logger = CSVLogger(
-            os.environ.get(
-                "CAMPUS_UTILIZATION_CSV",
-                "results/link_utilization.csv"
-            )
-        )
-
-        self.policy_name = os.environ.get("CAMPUS_ROUTING_POLICY", "hop_count")
+        experiment_policy = os.environ.get("SDN_POLICY")
+        if experiment_policy is None:
+            self.policy_name = os.environ.get("CAMPUS_ROUTING_POLICY", "hop_count")
+        else:
+            policy_names = {"hop": "hop_count", "load": "load_aware"}
+            if experiment_policy.lower() not in policy_names:
+                raise ValueError("SDN_POLICY must be 'hop' or 'load'")
+            self.policy_name = policy_names[experiment_policy.lower()]
         self.weight_fn = weight_fn_for(self.policy_name)
+
+        stats_path = os.environ.get("SDN_STATS_CSV") or os.environ.get(
+            "CAMPUS_UTILIZATION_CSV", "results/link_utilization.csv"
+        )
+        self.csv_logger = CSVLogger(stats_path)
 
         # Mininet DPID strings are hexadecimal; Ryu datapath IDs are integers.
         self.expected_switches = [int(DPIDS[name], 16) for name in SWITCHES]

@@ -93,19 +93,18 @@ At the Mininet prompt, run `pingall`; the required result is 0% packet loss.
 
 ## Run experiments
 
-After the controller, policy selection and Dinnar's statistics interface are
-integrated, run an individual scenario, for example:
+On the shared VM, launch the controller for an individual trial:
 
 ```bash
 sudo .venv/bin/python experiments/run_scenario.py \
   --scenario S1 --policy hop \
-  --controller-command 'ryu-manager path/to/controller_app.py'
+  --controller-command 'ryu-manager --observe-links --ofp-tcp-listen-port 6653 src/campus_sdn/controller/ryu_controller.py'
 ```
 
-Use `--policy load` for the load-aware policy. The controller must read the
-`SDN_POLICY`, `SDN_RUN_ID`, `SDN_STATS_CSV` and `SDN_RESULTS_DIR` environment
-variables described in `docs/HASSAN_INTEGRATION.md`, or the team must agree on
-an alternative interface.
+Use `--policy load` for load-aware routing. When the runner starts the
+controller, `SDN_POLICY` selects the policy and `SDN_STATS_CSV` selects the
+trial's utilization CSV. These take precedence over the standalone controller
+settings `CAMPUS_ROUTING_POLICY` and `CAMPUS_UTILIZATION_CSV`.
 
 The batch runner uses the group's narrowed project-plan scope: five S3 trials
 per failure type and S4 with zero or one failed link. S1 and S2 default to five
@@ -113,7 +112,7 @@ trials per policy. Do not submit placeholder or invented measurements; run the
 experiments on the shared environment and retain the generated raw files.
 
 ```bash
-sudo -E env CONTROLLER_CMD='ryu-manager path/to/controller_app.py' \
+sudo -E env CONTROLLER_CMD='ryu-manager --observe-links --ofp-tcp-listen-port 6653 src/campus_sdn/controller/ryu_controller.py' \
   bash scripts/run_all.sh
 python3 experiments/analyze_results.py
 ```
