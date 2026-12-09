@@ -6,18 +6,14 @@ load-aware routing and measures recovery from link failures.
 
 ## Current repository status
 
-- **Rabiya:** initial controller graph and Dijkstra modules are present under
-  `src/campus_sdn/controller/` (`network_graph.py`, `dijkstra.py`). The Ryu
-  application and flow installation still need to be added/integrated.
-- **Muhammad Hassan:** Mininet topology, offline topology checks, experiment
-  runner, result analysis, setup scripts and Hassan's report/viva notes are
-  included in this working tree.
-- **Dinnar:** monitoring, failure handling and controller status-view modules
-  remain to be integrated.
+The controller discovers the topology, learns hosts, installs bidirectional
+IPv4 routes, polls port statistics, and reroutes affected host pairs after a
+link failure. The terminal dashboard shows link utilization and recovery events.
+The experiment runner selects the routing policy and utilization CSV per trial.
 
-The live experiment runner depends on the completed group controller and on
-Dinnar's agreed utilization-statistics CSV. Offline topology/parser tests do
-not require Mininet or Ryu.
+Offline checks cover the topology definition, statistics, dashboard, and flow
+management. Shared-VM connectivity, live recovery, and performance measurements
+are pending. See the [demo checklist](docs/hassan_demo_checklist.md).
 
 ## Project goals
 
@@ -38,11 +34,9 @@ not require Mininet or Ryu.
 ├── config/                       # Shared configuration files (to be added)
 ├── docs/                         # Architecture, experiments and member notes
 ├── src/campus_sdn/
-│   ├── controller/               # Ryu app, graph and Dijkstra modules
+│   ├── controller/               # Ryu app, routing policies, flows and recovery
 │   ├── topology/                 # Hassan's Mininet topology and topology config
-│   ├── routing/                  # Routing policy integration
-│   ├── monitoring/               # Port statistics and terminal status view
-│   └── recovery/                 # Link-failure handling and path restoration
+│   └── monitoring/               # Port statistics and terminal status view
 ├── experiments/
 │   ├── scenarios/                # Scenario definitions
 │   ├── run_scenario.py           # Hassan's S1-S4 experiment runner
@@ -61,7 +55,7 @@ Run these commands in the shared Ubuntu VM from the repository root:
 ```bash
 bash scripts/setup_ubuntu.sh
 python3 scripts/validate_topology.py
-python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 The offline topology check should report 10 switches, 8 hosts, 17 inter-switch
@@ -69,8 +63,20 @@ links, 8 host links and two link-disjoint example paths between `h1` and `h5`.
 
 ## Start the network
 
-First start the team's Ryu application using the actual command supplied by
-Rabiya. Then start Mininet:
+From the repository root, start the controller with the F8 terminal dashboard:
+
+```bash
+PYTHONPATH=src CAMPUS_DASHBOARD=1 ryu-manager --observe-links --ofp-tcp-listen-port 6653 src/campus_sdn/controller/ryu_controller.py
+```
+
+Every five seconds the controller prints switch connectivity, link ports and
+directional transmit utilization, IPv4 routes, and the ten most recent events.
+Forward follows the displayed left-to-right link order. A dash means no current
+measurement is available. A sample older than five seconds is marked stale.
+Routes become active after the switches acknowledge installation. Omit
+`CAMPUS_DASHBOARD=1` for the usual controller logs.
+
+In a second terminal, start Mininet:
 
 ```bash
 sudo .venv/bin/python src/campus_sdn/topology/mininet_topology.py \
@@ -78,24 +84,21 @@ sudo .venv/bin/python src/campus_sdn/topology/mininet_topology.py \
 ```
 
 At the Mininet prompt, run `pingall`; the required result is 0% packet loss.
-The controller entry point is not included yet, so the topology is not an
-end-to-end demo until that module is integrated.
 
 ## Run experiments
 
-After the controller, policy selection and Dinnar's statistics interface are
-integrated, run an individual scenario, for example:
+On the shared VM, launch the controller for an individual trial:
 
 ```bash
 sudo .venv/bin/python experiments/run_scenario.py \
   --scenario S1 --policy hop \
-  --controller-command 'ryu-manager path/to/controller_app.py'
+  --controller-command 'ryu-manager --observe-links --ofp-tcp-listen-port 6653 src/campus_sdn/controller/ryu_controller.py'
 ```
 
-Use `--policy load` for the load-aware policy. The controller must read the
-`SDN_POLICY`, `SDN_RUN_ID`, `SDN_STATS_CSV` and `SDN_RESULTS_DIR` environment
-variables described in `docs/HASSAN_INTEGRATION.md`, or the team must agree on
-an alternative interface.
+Use `--policy load` for load-aware routing. When the runner starts the
+controller, `SDN_POLICY` selects the policy and `SDN_STATS_CSV` selects the
+trial's utilization CSV. These take precedence over the standalone controller
+settings `CAMPUS_ROUTING_POLICY` and `CAMPUS_UTILIZATION_CSV`.
 
 The batch runner uses the group's narrowed project-plan scope: five S3 trials
 per failure type and S4 with zero or one failed link. S1 and S2 default to five
@@ -103,7 +106,7 @@ trials per policy. Do not submit placeholder or invented measurements; run the
 experiments on the shared environment and retain the generated raw files.
 
 ```bash
-sudo -E env CONTROLLER_CMD='ryu-manager path/to/controller_app.py' \
+sudo -E env CONTROLLER_CMD='ryu-manager --observe-links --ofp-tcp-listen-port 6653 src/campus_sdn/controller/ryu_controller.py' \
   bash scripts/run_all.sh
 python3 experiments/analyze_results.py
 ```
@@ -117,21 +120,6 @@ statistics from Dinnar's module.
 Each member should work on a separate branch and open a pull request for review.
 Hassan's branch can be named `hassan-topology`. Do not push directly to `main`
 unless the group explicitly agrees. See the member-specific notes in `docs/`.
-
-## Important items for the group to agree
-
-1. The approved proposal uses `weight = exp(alpha * utilization)` with
-   `alpha = 10`. The current `docs/architecture.md` describes a different
-   expression (`1 + alpha * exp(beta * utilization)`). Agree which formula is
-   authoritative before combining the load-aware policy implementations, and
-   update the documentation together.
-2. Confirm the exact Ryu application startup command and the policy-selection
-   interface.
-3. Confirm Dinnar's utilization CSV column names and units. Hassan's runner
-   currently expects a `utilization` field as a fraction from 0 to 1 or as a
-   percentage.
-4. Test the setup on the exact shared Ubuntu VM image before collecting final
-   measurements.
 
 ## References and design documents
 

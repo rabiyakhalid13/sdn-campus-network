@@ -4,7 +4,7 @@
 
 ## 1. Topology implementation
 
-The campus network was emulated in Mininet using a three-tier design. It contains two core switches (`c1`, `c2`), four distribution switches (`d1`–`d4`), four access switches (`a1`–`a4`) and eight end hosts (`h1`–`h8`). There are 17 inter-switch links: one core-to-core link, eight distribution-to-core links and eight access-to-distribution links. Each access switch connects two hosts, giving eight host-to-access links.
+The Mininet topology defines a three-tier design. It contains two core switches (`c1`, `c2`), four distribution switches (`d1`–`d4`), four access switches (`a1`–`a4`) and eight end hosts (`h1`–`h8`). There are 17 inter-switch links: one core-to-core link, eight distribution-to-core links and eight access-to-distribution links. Each access switch connects two hosts, giving eight host-to-access links.
 
 The access and distribution layers are redundant. For example, traffic from `h1` to `h5` can use the inter-switch path `a1-d1-c1-d3-a3` or the alternative path `a1-d2-c2-d4-a3`. These two inter-switch paths do not share a link.
 
@@ -32,7 +32,7 @@ The experiment runner starts the Mininet topology, performs a connectivity check
 The two routing policies are compared under the same topology and traffic conditions:
 
 - **Hop-count baseline:** every active link has weight 1.
-- **Load-aware:** the controller uses the measured link utilization in its weight calculation. The planned starting value is alpha = 10.
+- **Load-aware:** the controller uses the measured link utilization in its weight calculation. Each available direction has weight `exp(10 * utilization_fraction)`.
 
 The scenarios are:
 
@@ -46,6 +46,12 @@ The scenarios are:
 The final project plan narrows S3 to five trials per failure type and S4 to zero or one failed link. The experiment batch script follows these final scope decisions.
 
 ## 4. Results and analysis
+
+Offline validation confirmed the configured counts of 10 switches, 8 hosts,
+17 inter-switch links and 8 host links, plus two link-disjoint example paths
+between h1 and h5. These checks validate the topology definition. Live packet
+loss, throughput, utilization and recovery time still require shared-VM trials.
+
 
 The runner saves one-second `iperf3` interval data in `results/raw/timeseries.csv` and a summary of each flow in `results/raw/summary.csv`. Raw `iperf3` JSON, ping output and controller logs are stored in a separate folder for each run. Dinnar's controller statistics monitor supplies the maximum link-utilization measurements through the CSV interface documented in `docs/HASSAN_INTEGRATION.md`.
 

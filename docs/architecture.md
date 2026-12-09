@@ -19,17 +19,12 @@ configuration rather than embedded in routing logic.
 
 ## Components and ownership
 
-The planned package boundaries separate network events from graph algorithms
-and experiment orchestration:
-
 | Package | Responsibility |
 |---|---|
-| `controller/` | Ryu application lifecycle, OpenFlow messages, packet-in handling, and flow installation |
-| `topology/` | Mininet topology construction, discovered graph, and host-to-switch/port mapping |
-| `routing/` | Hop-count and load-aware shortest path algorithms |
-| `monitoring/` | Port-stat polling, utilization state, and terminal status output |
-| `recovery/` | Link-state changes, invalidation of affected routes, and restoration |
-| `experiments/` | Traffic generation, failure injection, measurements, and analysis |
+| `controller/` | Discovery, host tracking, graph, routing policies, flow installation and failure recovery |
+| `topology/` | Campus topology configuration and Mininet construction |
+| `monitoring/` | Port statistics, utilization CSV and terminal dashboard |
+| `experiments/` | Traffic generation, failure injection, measurements and analysis |
 
 ## Controller event flow
 
@@ -37,9 +32,9 @@ and experiment orchestration:
    descriptions.
 2. Consume topology discovery events and maintain a graph of switch links.
    Track host locations from packet-in observations.
-3. For an unknown destination, calculate a path using the selected routing
+3. For a learned IPv4 destination, calculate a path using the selected routing
    policy and install forwarding entries along it in both directions.
-4. Poll port counters at a configurable interval. Convert byte/packet counter
+4. Poll port counters once per second. Convert byte/packet counter
    deltas into rates and utilization; do not treat cumulative counters as
    per-interval values.
 5. On link-down or port-status change, mark the edge unavailable, find
@@ -56,8 +51,8 @@ edges from path calculation.
 
 - **Hop-count policy:** each available edge has cost `1`.
 - **Load-aware policy:** each edge cost is
-  `1 + alpha * exp(beta * utilization_fraction)`, where utilization is bounded
-  to `[0, 1]`; `alpha` and `beta` are configuration values.
+  `exp(10 * utilization_fraction)` using the transmit utilization in that
+  direction, bounded to `[0, 1]`.
 
 Use a custom min-heap Dijkstra implementation as required by the proposal.
 Keep the path algorithm independent of Ryu so it can be unit tested without a

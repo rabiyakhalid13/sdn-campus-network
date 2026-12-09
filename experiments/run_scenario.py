@@ -321,6 +321,10 @@ def run_scenario(args):
             controller_command = shlex.split(args.controller_command)
             if not controller_command:
                 raise ValueError("--controller-command cannot be empty")
+            python_path = environment.get("PYTHONPATH")
+            environment["PYTHONPATH"] = str(SRC)
+            if python_path:
+                environment["PYTHONPATH"] += os.pathsep + python_path
             controller_process = subprocess.Popen(
                 controller_command,
                 cwd=str(ROOT),
