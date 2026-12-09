@@ -6,18 +6,14 @@ load-aware routing and measures recovery from link failures.
 
 ## Current repository status
 
-- **Rabiya:** initial controller graph and Dijkstra modules are present under
-  `src/campus_sdn/controller/` (`network_graph.py`, `dijkstra.py`). The Ryu
-  application and flow installation still need to be added/integrated.
-- **Muhammad Hassan:** Mininet topology, offline topology checks, experiment
-  runner, result analysis, setup scripts and Hassan's report/viva notes are
-  included in this working tree.
-- **Dinnar:** monitoring, failure handling and controller status-view modules
-  remain to be integrated.
+The controller discovers the topology, learns hosts, installs bidirectional
+IPv4 routes, polls port statistics, and reroutes affected host pairs after a
+link failure. The terminal dashboard shows link utilization and recovery events.
+The experiment runner selects the routing policy and utilization CSV per trial.
 
-The live experiment runner depends on the completed group controller and on
-Dinnar's agreed utilization-statistics CSV. Offline topology/parser tests do
-not require Mininet or Ryu.
+Offline checks cover the topology definition, statistics, dashboard, and flow
+management. Shared-VM connectivity, live recovery, and performance measurements
+are pending. See the [demo checklist](docs/hassan_demo_checklist.md).
 
 ## Project goals
 
@@ -38,11 +34,9 @@ not require Mininet or Ryu.
 ├── config/                       # Shared configuration files (to be added)
 ├── docs/                         # Architecture, experiments and member notes
 ├── src/campus_sdn/
-│   ├── controller/               # Ryu app, graph and Dijkstra modules
+│   ├── controller/               # Ryu app, routing policies, flows and recovery
 │   ├── topology/                 # Hassan's Mininet topology and topology config
-│   ├── routing/                  # Routing policy integration
-│   ├── monitoring/               # Port statistics and terminal status view
-│   └── recovery/                 # Link-failure handling and path restoration
+│   └── monitoring/               # Port statistics and terminal status view
 ├── experiments/
 │   ├── scenarios/                # Scenario definitions
 │   ├── run_scenario.py           # Hassan's S1-S4 experiment runner
@@ -126,21 +120,6 @@ statistics from Dinnar's module.
 Each member should work on a separate branch and open a pull request for review.
 Hassan's branch can be named `hassan-topology`. Do not push directly to `main`
 unless the group explicitly agrees. See the member-specific notes in `docs/`.
-
-## Important items for the group to agree
-
-1. The approved proposal uses `weight = exp(alpha * utilization)` with
-   `alpha = 10`. The current `docs/architecture.md` describes a different
-   expression (`1 + alpha * exp(beta * utilization)`). Agree which formula is
-   authoritative before combining the load-aware policy implementations, and
-   update the documentation together.
-2. Confirm the exact Ryu application startup command and the policy-selection
-   interface.
-3. Confirm Dinnar's utilization CSV column names and units. Hassan's runner
-   currently expects a `utilization` field as a fraction from 0 to 1 or as a
-   percentage.
-4. Test the setup on the exact shared Ubuntu VM image before collecting final
-   measurements.
 
 ## References and design documents
 
