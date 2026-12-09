@@ -115,6 +115,29 @@ The analysis script saves tables under `results/raw/` and figures under
 `results/reports/figures/`. The S2 maximum-utilization chart requires real port
 statistics from Dinnar's module.
 
+## Run the recovery demo and 60 trials on the laptop
+
+The laptop uses separate Python environments for the Ubuntu Mininet bindings
+and the Ryu controller. The experiment interpreter is `.venv/bin/python`
+with system packages enabled. The controller runs in `.venv/controller`
+with Python 3.9.25, Ryu 4.34 and eventlet 0.30.2. The analysis interpreter
+uses pandas 2.3.3 and Matplotlib 3.11.2.
+
+Install the system services from an administrator terminal, then launch the
+demo and batch from the repository root:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y mininet openvswitch-switch iperf3
+sudo systemctl enable --now openvswitch-switch
+sudo bash scripts/run_laptop_experiments.sh
+```
+
+The launcher records the host versions and runs an h1-to-h5 recovery demo
+under `results/demo/`. It checks the controller log for recovery confirmation
+before starting the 60 measured trials. The batch writes its own summary,
+interval data and figures under `results/`.
+
 ## Collaboration workflow
 
 Each member should work on a separate branch and open a pull request for review.

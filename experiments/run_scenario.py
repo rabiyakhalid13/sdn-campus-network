@@ -32,8 +32,6 @@ if str(SRC) not in sys.path:
 
 from campus_sdn.topology.config import SWITCH_LINKS
 
-RAW_DIR = ROOT / "results" / "raw"
-STATS_DIR = ROOT / "results" / "controller_stats"
 
 SUMMARY_FIELDS = [
     "run_id", "scenario", "policy", "trial", "flow", "source", "destination",
@@ -292,9 +290,11 @@ def run_scenario(args):
         raise SystemExit("Mininet requires root privileges. Run this command with sudo.")
 
     run_id = run_id_for(args.scenario, args.policy, args.trial)
-    run_dir = RAW_DIR / run_id
+    results_dir = args.results_dir.resolve()
+    raw_dir = results_dir / "raw"
+    run_dir = raw_dir / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    stats_path = STATS_DIR / (run_id + ".csv")
+    stats_path = results_dir / "controller_stats" / (run_id + ".csv")
     stats_path.parent.mkdir(parents=True, exist_ok=True)
     controller_log_path = run_dir / "controller.log"
     controller_process = None
@@ -505,10 +505,10 @@ def run_scenario(args):
                 run_id, "S4", args.policy, args.trial, "tcp_h1_h5", iperf_data
             )
 
-        append_csv(RAW_DIR / "summary.csv", SUMMARY_FIELDS, summary_rows)
-        append_csv(RAW_DIR / "timeseries.csv", TIMESERIES_FIELDS, timeseries_rows)
+        append_csv(raw_dir / "summary.csv", SUMMARY_FIELDS, summary_rows)
+        append_csv(raw_dir / "timeseries.csv", TIMESERIES_FIELDS, timeseries_rows)
         print("\nSaved run: {}".format(run_id))
-        print("Summary CSV: {}".format(RAW_DIR / "summary.csv"))
+        print("Summary CSV: {}".format(raw_dir / "summary.csv"))
         print("Raw logs: {}".format(run_dir))
         print("Controller stats expected at: {}".format(stats_path))
 
@@ -523,6 +523,8 @@ def run_scenario(args):
 
 def main():
     parser = argparse.ArgumentParser(description="Run one SDN campus network experiment.")
+    parser.add_argument("--results-dir", type=Path, default=ROOT / "results",
+                        help="Output folder for this run, including raw logs and controller statistics.")
     parser.add_argument("--scenario", required=True, choices=["S1", "S2", "S3", "S4"])
     parser.add_argument("--policy", required=True, choices=["hop", "load"])
     parser.add_argument("--trial", type=int, default=1)
