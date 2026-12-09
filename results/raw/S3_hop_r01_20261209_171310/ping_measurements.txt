@@ -1,0 +1,2 @@
+Recovery time is the interval between the last successful ping before the failure and the first successful ping after it.
+Measured recovery gap (ms): 14.11890983581543

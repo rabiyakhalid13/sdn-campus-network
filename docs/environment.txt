@@ -1,0 +1,33 @@
+Capture date: 2026-12-09T17:03:51+05:00
+
+Ubuntu:
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+
+Python:
+Python 3.9.25
+Python 3.14.4
+
+Mininet:
+2.3.0
+
+Open vSwitch:
+ovs-vsctl (Open vSwitch) 3.7.1
+DB Schema 8.8.0
+
+iperf3:
+iperf 3.20 (cJSON 1.7.15)
+
+Ryu:
+ryu-manager 4.34

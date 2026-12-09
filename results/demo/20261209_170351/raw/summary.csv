@@ -1,0 +1,2 @@
+run_id,scenario,policy,trial,flow,source,destination,transport,offered_rate_mbps,throughput_mbps,packet_loss_pct,mean_rtt_ms,recovery_time_ms,failed_links,failure_link,failure_link_type,max_link_utilization_pct,controller_stats_file
+S3_hop_r01_20261209_170351,S3,hop,1,udp_h1_h5,h1,h5,UDP,5,4.990062329846993,0.14671814671814673,16.405966162065898,14.154911041259766,1,a1-d1,access-distribution,52.306898784225574,/home/dinnar-haider/sdn-campus-network/results/demo/20261209_170351/controller_stats/S3_hop_r01_20261209_170351.csv

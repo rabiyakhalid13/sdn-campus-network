@@ -4,16 +4,35 @@ A Mininet/Open vSwitch campus-network testbed controlled by a custom Ryu
 OpenFlow 1.3 application. The project compares hop-count routing with
 load-aware routing and measures recovery from link failures.
 
-## Current repository status
+## Final submission
 
-The controller discovers the topology, learns hosts, installs bidirectional
-IPv4 routes, polls port statistics, and reroutes affected host pairs after a
-link failure. The terminal dashboard shows link utilization and recovery events.
-The experiment runner selects the routing policy and utilization CSV per trial.
+[Read the final group report (PDF)](docs/final-group-report.pdf) or [open the editable Word version](docs/final-group-report.docx).
 
-Offline checks cover the topology definition, statistics, dashboard, and flow
-management. Shared-VM connectivity, live recovery, and performance measurements
-are pending. See the [demo checklist](docs/hassan_demo_checklist.md).
+Rabiya Khalid, Muhammad Hassan and Dinnar Haider completed the experiments on an Ubuntu laptop on 9 December 2026. The controller discovers switches and hosts, installs bidirectional IPv4 routes, monitors directional link utilization and recalculates affected routes after a link failure.
+
+| Scenario | Conditions per policy | Completed trials |
+| --- | --- | ---: |
+| S1 baseline | One 2 Mbps UDP flow | 10 |
+| S2 high load | Two staggered 8 Mbps UDP flows | 10 |
+| S3 failure during traffic | Disable a1–d1 or d1–c1 at second 10 | 20 |
+| S4 TCP after failure | Zero or one link disabled before transfer | 20 |
+
+Each condition has five repeats per routing policy. The 60 trials produced 70 flow summaries and 2,100 one-second samples. Both policies delivered the light flow with zero UDP loss and reached 100% maximum utilization under high load. The load-aware forward path already avoided the selected link in eight of ten S3 trials, which helps explain its shorter ping gaps.
+
+## Results and evidence
+
+- [Per-flow summary](results/raw/summary.csv) and [one-second measurements](results/raw/timeseries.csv). Match each run ID to its directory under results/raw and its CSV under [controller_stats](results/controller_stats). The summary preserves original laptop paths in the controller_stats_file column. For portable lookup use results/controller_stats followed by the run ID and .csv.
+- [Grouped means and sample standard deviations](results/raw/mean_std_by_scenario.csv) and [S1 and S2 comparison](results/raw/baseline_load_aware_comparison.csv). The final report breaks S3 and S4 out by failure condition.
+- [Five figures](results/reports/figures) show S2 utilization, S3 ping gaps and sender throughput, and S4 delay and receiver throughput.
+- [Recorded environment](docs/environment.txt) and [separate recovery demonstration](results/demo). The scored dataset includes the successful trial 16 retry once. The earlier interrupted attempt and the demonstration contribute no observations to the analysis.
+
+To regenerate the tables and figures from the supplied measurements, run the following from the extracted repository root with Python and the analysis dependencies installed.
+
+```bash
+MPLBACKEND=Agg python3 experiments/analyze_results.py
+```
+
+For a new live experiment batch, use a separate working copy with a fresh results directory. The runner appends to existing summary and timeseries files.
 
 ## Project goals
 
@@ -31,7 +50,7 @@ are pending. See the [demo checklist](docs/hassan_demo_checklist.md).
 
 ```text
 .
-├── config/                       # Shared configuration files (to be added)
+├── config/                       # Configuration directory
 ├── docs/                         # Architecture, experiments and member notes
 ├── src/campus_sdn/
 │   ├── controller/               # Ryu app, routing policies, flows and recovery
@@ -48,9 +67,9 @@ are pending. See the [demo checklist](docs/hassan_demo_checklist.md).
     └── reports/figures/          # Generated plots
 ```
 
-## Install and verify Hassan's offline components
+## Verify the topology and run offline tests
 
-Run these commands in the shared Ubuntu VM from the repository root:
+Run these commands on a compatible Ubuntu system from the repository root:
 
 ```bash
 bash scripts/setup_ubuntu.sh
@@ -87,7 +106,7 @@ At the Mininet prompt, run `pingall`; the required result is 0% packet loss.
 
 ## Run experiments
 
-On the shared VM, launch the controller for an individual trial:
+On the configured Ubuntu host, launch the controller for an individual trial:
 
 ```bash
 sudo .venv/bin/python experiments/run_scenario.py \
@@ -102,8 +121,7 @@ settings `CAMPUS_ROUTING_POLICY` and `CAMPUS_UTILIZATION_CSV`.
 
 The batch runner uses the group's narrowed project-plan scope: five S3 trials
 per failure type and S4 with zero or one failed link. S1 and S2 default to five
-trials per policy. Do not submit placeholder or invented measurements; run the
-experiments on the shared environment and retain the generated raw files.
+trials per policy. The supplied submission contains all measured repetitions.
 
 ```bash
 sudo -E env CONTROLLER_CMD='ryu-manager --observe-links --ofp-tcp-listen-port 6653 src/campus_sdn/controller/ryu_controller.py' \
@@ -138,13 +156,13 @@ under `results/demo/`. It checks the controller log for recovery confirmation
 before starting the 60 measured trials. The batch writes its own summary,
 interval data and figures under `results/`.
 
-## Collaboration workflow
+## Development notes
 
 Each member should work on a separate branch and open a pull request for review.
 Hassan's branch can be named `hassan-topology`. Do not push directly to `main`
 unless the group explicitly agrees. See the member-specific notes in `docs/`.
 
-## References and design documents
+## Design documents and earlier planning notes
 
 - [System architecture](docs/architecture.md)
 - [Experiment plan](docs/experiments.md)

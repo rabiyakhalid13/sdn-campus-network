@@ -39,24 +39,31 @@ def make_s2_utilization_chart(data):
     plt.close()
 
 
-def make_s3_throughput_chart(timeseries):
+def make_s3_throughput_chart(timeseries, summary):
     s3 = timeseries[timeseries["scenario"] == "S3"].copy()
     if s3.empty:
         print("S3 throughput chart skipped: no S3 interval data found.")
         return
-    s3["second"] = pd.to_numeric(s3["second"], errors="coerce")
-    s3["throughput_mbps"] = pd.to_numeric(s3["throughput_mbps"], errors="coerce")
-    grouped = s3.groupby(["policy", "second"])["throughput_mbps"].mean().reset_index()
-    fig, ax = plt.subplots()
-    for policy in sorted(grouped["policy"].dropna().unique()):
-        piece = grouped[grouped["policy"] == policy]
-        ax.plot(piece["second"], piece["throughput_mbps"], marker="o", label=policy)
-    ax.axvline(10, linestyle="--", label="Link failure at 10 s")
-    ax.set_title("S3: Throughput during link failure")
-    ax.set_xlabel("Seconds from traffic start")
-    ax.set_ylabel("Throughput (Mbps)")
-    ax.legend()
-    fig.tight_layout()
+    # iperf interval end timestamps vary slightly across runs. Align by the
+    # interval number within each flow before averaging the five replicates.
+    s3 = s3.sort_values(["run_id", "flow", "second"])
+    s3["interval"] = s3.groupby(["run_id", "flow"]).cumcount() + 1
+    kinds = summary[["run_id", "failure_link_type"]].drop_duplicates()
+    s3 = s3.merge(kinds, on="run_id", validate="many_to_one")
+    grouped = s3.groupby(["failure_link_type", "policy", "interval"])["throughput_mbps"].mean()
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True, constrained_layout=True)
+    for ax, kind in zip(axes, ("access-distribution", "distribution-core")):
+        for policy in ("hop", "load"):
+            if (kind, policy) in grouped.index.droplevel("interval"):
+                series = grouped.loc[(kind, policy)]
+                ax.plot(series.index, series.values, label=policy)
+        ax.axvline(10, color="0.4", linestyle="--", label="Link disabled")
+        ax.set_title(kind.replace("-", " to ").capitalize())
+        ax.set_xlabel("Seconds from traffic start")
+        ax.set_ylim(bottom=0)
+        ax.legend()
+    axes[0].set_ylabel("Sender throughput (Mbps)")
+    fig.suptitle("S3 · Mean UDP sending rate across the link failure")
     fig.savefig(GRAPH_DIR / "s3_throughput_during_failure.png", dpi=160)
     plt.close(fig)
 
@@ -69,9 +76,10 @@ def make_s3_recovery_chart(data):
         return
     grouped = s3.groupby(["failure_link_type", "policy"])["recovery_time_ms"].agg(["mean", "std"])
     ax = grouped["mean"].unstack().plot(kind="bar", yerr=grouped["std"].unstack(), capsize=4)
-    ax.set_title("S3: Ping-gap recovery time")
+    ax.set_title("S3 · Ping gap across the link failure")
+    ax.tick_params(axis="x", labelrotation=0)
     ax.set_xlabel("Failed link type")
-    ax.set_ylabel("Recovery gap (ms)")
+    ax.set_ylabel("Ping reply gap (ms)")
     ax.legend(title="Policy")
     plt.tight_layout()
     plt.savefig(GRAPH_DIR / "s3_recovery_time.png", dpi=160)
@@ -134,7 +142,7 @@ def main():
 
     if timeseries_path.exists():
         timeseries = pd.read_csv(timeseries_path)
-        make_s3_throughput_chart(timeseries)
+        make_s3_throughput_chart(timeseries, data)
     else:
         print("No timeseries.csv file found; interval charts will be skipped.")
 

@@ -1,0 +1,9 @@
+S3 access-to-distribution trial selected. Confirm this link is on the active path.
+
+Pre-flight check: pingall
+Link disabled: a1 <-> d1
+
+Saved run: S3_hop_r01_20261209_170351
+Summary CSV: /home/dinnar-haider/sdn-campus-network/results/demo/20261209_170351/raw/summary.csv
+Raw logs: /home/dinnar-haider/sdn-campus-network/results/demo/20261209_170351/raw/S3_hop_r01_20261209_170351
+Controller stats expected at: /home/dinnar-haider/sdn-campus-network/results/demo/20261209_170351/controller_stats/S3_hop_r01_20261209_170351.csv
