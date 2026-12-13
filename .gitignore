@@ -229,3 +229,6 @@ results/raw/*
 results/reports/figures/*
 !results/reports/figures/.gitkeep
 docs/environment.txt
+
+# Local isolated Mininet environment
+/.venv-mininet/

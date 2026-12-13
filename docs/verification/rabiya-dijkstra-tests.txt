@@ -1,0 +1,17 @@
+test_custom_directional_weights (test_dijkstra.DijkstraTests) ... ok
+test_equal_cost_path_is_deterministic (test_dijkstra.DijkstraTests) ... ok
+test_failed_link_avoided_both_directions (test_dijkstra.DijkstraTests) ... ok
+test_invalid_weights_rejected (test_dijkstra.DijkstraTests) ... ok
+test_same_source_and_destination (test_dijkstra.DijkstraTests) ... ok
+test_shortest_hop_path (test_dijkstra.DijkstraTests) ... ok
+test_unknown_endpoints (test_dijkstra.DijkstraTests) ... ok
+test_unreachable_destination (test_dijkstra.DijkstraTests) ... ok
+test_cost_order (test_dijkstra.MinHeapTests) ... ok
+test_empty_heap (test_dijkstra.MinHeapTests) ... ok
+test_equal_cost_uses_smaller_switch_id (test_dijkstra.MinHeapTests) ... ok
+test_push_after_pop (test_dijkstra.MinHeapTests) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.001s
+
+OK
