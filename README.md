@@ -169,3 +169,71 @@ unless the group explicitly agrees. See the member-specific notes in `docs/`.
 - [Hassan integration contract](docs/HASSAN_INTEGRATION.md)
 - [Hassan report contribution](docs/hassan_report_section.md)
 - [Hassan task checklist](docs/hassan_task_checklist.md)
+
+## Rabiya's verified Ubuntu VM setup
+
+This is an existing tested VM setup, separate from the experiment laptop
+described above. These are run instructions, not a clean-install recipe.
+
+- Ubuntu 20.04, Python 3.8.10
+- Ryu 4.34 at ~/.local/bin/ryu-manager
+- Mininet 2.3.0 in .venv-mininet
+- Repository: ~/sdn-campus-network
+- Controller port: 6655
+
+### Terminal 1: controller
+
+```bash
+cd ~/sdn-campus-network
+RUN_DIR=$(mktemp -d /tmp/campus-vm-XXXXXX)
+
+env -u SDN_POLICY -u SDN_STATS_CSV \
+  PYTHONPATH="$PWD/src" \
+  CAMPUS_ROUTING_POLICY=hop_count \
+  CAMPUS_DASHBOARD=1 \
+  CAMPUS_UTILIZATION_CSV="$RUN_DIR/utilization.csv" \
+  "$HOME/.local/bin/ryu-manager" \
+  --observe-links --ofp-tcp-listen-port 6655 \
+  campus_sdn.controller.ryu_controller 2>&1 | tee "$RUN_DIR/controller.txt"
+```
+
+### Terminal 2: topology
+
+```bash
+cd ~/sdn-campus-network
+sudo .venv-mininet/bin/python src/campus_sdn/topology/mininet_topology.py \
+  --controller-ip 127.0.0.1 --controller-port 6655
+```
+
+Wait for the controller's `Initial topology ready: 10 switches, 17 links`
+message before testing traffic. Run `pingall` at the Mininet prompt.
+
+To stop: enter `exit` in Mininet, wait for cleanup, then press Ctrl+C
+in the controller terminal. Do not use broad cleanup commands without
+checking unrelated networks such as the existing s1 bridge.
+
+### Controller tests and evidence
+
+- [Offline test commands and results](docs/verification/rabiya-offline-tests.md):
+  12 heap/Dijkstra tests and 11 flow-manager tests passed.
+- [Live forwarding verification](docs/verification/rabiya-live-forwarding.md):
+  one host pair's actual bidirectional path, a 12-second PacketIn
+  observation on a1, and rule/record consistency after inactivity.
+
+These live checks do not independently verify load-aware performance,
+precise failure-recovery timing, or link restoration.
+
+### Environment safety
+
+Do not commit `.venv-mininet/`. The original system Mininet is Python 2;
+use the isolated Python 3 interpreter shown above for this topology.
+
+The setup script changes system packages/services and does not recreate
+this complete VM setup. It is not required for the offline tests.
+Do not run it blindly over a working environment.
+
+Keep new runtime output separate from the committed experiment dataset.
+
+### Controller integration reference
+
+See [Rabiya controller interfaces](docs/RABIYA_CONTROLLER_INTERFACES.md) for graph methods, flow records, monitoring hooks and failure-handler integration.

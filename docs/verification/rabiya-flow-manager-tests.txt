@@ -1,0 +1,16 @@
+test_destination_to_source_order_both_directions (test_flow_manager.FlowManagerTests) ... ok
+test_disconnected_switch_rejected (test_flow_manager.FlowManagerTests) ... ok
+test_down_link_rejected_before_sending (test_flow_manager.FlowManagerTests) ... ok
+test_flow_removed_retires_remaining_direction_rules (test_flow_manager.FlowManagerTests) ... ok
+test_host_invalidation_and_pair_replacement (test_flow_manager.FlowManagerTests) ... ok
+test_link_lookup_is_physical_and_returns_copies (test_flow_manager.FlowManagerTests) ... ok
+test_loop_empty_and_mismatched_endpoints_rejected (test_flow_manager.FlowManagerTests) ... ok
+test_ports_timeouts_matches_and_removed_flag (test_flow_manager.FlowManagerTests) ... ok
+test_reverse_can_use_a_different_route (test_flow_manager.FlowManagerTests) ... ok
+test_single_switch_route (test_flow_manager.FlowManagerTests) ... ok
+test_switch_invalidation (test_flow_manager.FlowManagerTests) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.005s
+
+OK
