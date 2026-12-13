@@ -1,0 +1,271 @@
+OFPT_PACKET_IN (OF1.3) (xid=0x0): cookie=0x0 total_len=60 in_port=4 (via action) data_len=60 (unbuffered)
+vlan_tci=0x0000,dl_src=26:00:a5:31:6a:e8,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1154): in_port=CONTROLLER actions=output:3 data_len=60
+vlan_tci=0x0000,dl_src=e2:63:73:71:71:2c,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1155): in_port=CONTROLLER actions=output:4 data_len=60
+vlan_tci=0x0000,dl_src=5e:67:90:09:f7:25,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPST_PORT request (OF1.3) (xid=0x845e1156): port_no=ANY
+OFPST_PORT reply (OF1.3) (xid=0x845e1156): 5 ports
+  port LOCAL: rx pkts=0, bytes=0, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=0, bytes=0, drop=0, errs=0, coll=0
+           duration=761.970s
+  port  4: rx pkts=377, bytes=24338, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=378, bytes=24398, drop=0, errs=0, coll=0
+           duration=761.987s
+  port  1: rx pkts=369, bytes=35870, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=730, bytes=58956, drop=0, errs=0, coll=0
+           duration=761.986s
+  port  2: rx pkts=18, bytes=1472, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=380, bytes=24656, drop=0, errs=0, coll=0
+           duration=761.984s
+  port  3: rx pkts=728, bytes=58736, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=725, bytes=58377, drop=0, errs=0, coll=0
+           duration=761.985s
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1157): in_port=CONTROLLER actions=output:2 data_len=60
+vlan_tci=0x0000,dl_src=42:69:4a:fc:e4:cd,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1158): in_port=CONTROLLER actions=output:1 data_len=60
+vlan_tci=0x0000,dl_src=e2:ce:28:c0:15:3a,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPST_PORT request (OF1.3) (xid=0x845e1159): port_no=ANY
+OFPST_PORT reply (OF1.3) (xid=0x845e1159): 5 ports
+  port LOCAL: rx pkts=0, bytes=0, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=0, bytes=0, drop=0, errs=0, coll=0
+           duration=762.968s
+  port  4: rx pkts=377, bytes=24338, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=378, bytes=24398, drop=0, errs=0, coll=0
+           duration=762.986s
+  port  1: rx pkts=370, bytes=35968, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=732, bytes=59114, drop=0, errs=0, coll=0
+           duration=762.985s
+  port  2: rx pkts=18, bytes=1472, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=381, bytes=24716, drop=0, errs=0, coll=0
+           duration=762.983s
+  port  3: rx pkts=729, bytes=58834, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=726, bytes=58475, drop=0, errs=0, coll=0
+           duration=762.984s
+OFPT_PACKET_IN (OF1.3) (xid=0x0): cookie=0x0 total_len=60 in_port=3 (via action) data_len=60 (unbuffered)
+vlan_tci=0x0000,dl_src=e6:c1:06:50:72:f5,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_IN (OF1.3) (xid=0x0): cookie=0x0 total_len=60 in_port=4 (via action) data_len=60 (unbuffered)
+vlan_tci=0x0000,dl_src=26:00:a5:31:6a:e8,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPST_PORT request (OF1.3) (xid=0x845e115a): port_no=ANY
+OFPST_PORT reply (OF1.3) (xid=0x845e115a): 5 ports
+  port LOCAL: rx pkts=0, bytes=0, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=0, bytes=0, drop=0, errs=0, coll=0
+           duration=763.976s
+  port  4: rx pkts=378, bytes=24398, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=378, bytes=24398, drop=0, errs=0, coll=0
+           duration=763.993s
+  port  1: rx pkts=371, bytes=36066, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=733, bytes=59212, drop=0, errs=0, coll=0
+           duration=763.992s
+  port  2: rx pkts=18, bytes=1472, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=381, bytes=24716, drop=0, errs=0, coll=0
+           duration=763.990s
+  port  3: rx pkts=731, bytes=58992, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=727, bytes=58573, drop=0, errs=0, coll=0
+           duration=763.991s
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e115b): in_port=CONTROLLER actions=output:3 data_len=60
+vlan_tci=0x0000,dl_src=e2:63:73:71:71:2c,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e115c): in_port=CONTROLLER actions=output:4 data_len=60
+vlan_tci=0x0000,dl_src=5e:67:90:09:f7:25,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e115d): in_port=CONTROLLER actions=output:2 data_len=60
+vlan_tci=0x0000,dl_src=42:69:4a:fc:e4:cd,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e115e): in_port=CONTROLLER actions=output:1 data_len=60
+vlan_tci=0x0000,dl_src=e2:ce:28:c0:15:3a,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPST_PORT request (OF1.3) (xid=0x845e115f): port_no=ANY
+OFPST_PORT reply (OF1.3) (xid=0x845e115f): 5 ports
+  port LOCAL: rx pkts=0, bytes=0, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=0, bytes=0, drop=0, errs=0, coll=0
+           duration=764.978s
+  port  4: rx pkts=378, bytes=24398, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=379, bytes=24458, drop=0, errs=0, coll=0
+           duration=764.995s
+  port  1: rx pkts=372, bytes=36164, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=735, bytes=59370, drop=0, errs=0, coll=0
+           duration=764.994s
+  port  2: rx pkts=18, bytes=1472, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=382, bytes=24776, drop=0, errs=0, coll=0
+           duration=764.992s
+  port  3: rx pkts=732, bytes=59090, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=729, bytes=58731, drop=0, errs=0, coll=0
+           duration=764.993s
+OFPT_PACKET_IN (OF1.3) (xid=0x0): cookie=0x0 total_len=60 in_port=3 (via action) data_len=60 (unbuffered)
+vlan_tci=0x0000,dl_src=e6:c1:06:50:72:f5,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPST_PORT request (OF1.3) (xid=0x845e1160): port_no=ANY
+OFPST_PORT reply (OF1.3) (xid=0x845e1160): 5 ports
+  port LOCAL: rx pkts=0, bytes=0, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=0, bytes=0, drop=0, errs=0, coll=0
+           duration=765.980s
+  port  4: rx pkts=378, bytes=24398, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=379, bytes=24458, drop=0, errs=0, coll=0
+           duration=765.997s
+  port  1: rx pkts=373, bytes=36262, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=736, bytes=59468, drop=0, errs=0, coll=0
+           duration=765.996s
+  port  2: rx pkts=18, bytes=1472, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=382, bytes=24776, drop=0, errs=0, coll=0
+           duration=765.994s
+  port  3: rx pkts=734, bytes=59248, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=730, bytes=58829, drop=0, errs=0, coll=0
+           duration=765.996s
+OFPT_PACKET_IN (OF1.3) (xid=0x0): cookie=0x0 total_len=60 in_port=4 (via action) data_len=60 (unbuffered)
+vlan_tci=0x0000,dl_src=26:00:a5:31:6a:e8,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1161): in_port=CONTROLLER actions=output:3 data_len=60
+vlan_tci=0x0000,dl_src=e2:63:73:71:71:2c,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1162): in_port=CONTROLLER actions=output:4 data_len=60
+vlan_tci=0x0000,dl_src=5e:67:90:09:f7:25,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPST_PORT request (OF1.3) (xid=0x845e1163): port_no=ANY
+OFPST_PORT reply (OF1.3) (xid=0x845e1163): 5 ports
+  port LOCAL: rx pkts=0, bytes=0, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=0, bytes=0, drop=0, errs=0, coll=0
+           duration=766.982s
+  port  4: rx pkts=379, bytes=24458, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=380, bytes=24518, drop=0, errs=0, coll=0
+           duration=766.999s
+  port  1: rx pkts=374, bytes=36360, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=737, bytes=59566, drop=0, errs=0, coll=0
+           duration=766.998s
+  port  2: rx pkts=18, bytes=1472, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=382, bytes=24776, drop=0, errs=0, coll=0
+           duration=766.997s
+  port  3: rx pkts=735, bytes=59346, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=732, bytes=58987, drop=0, errs=0, coll=0
+           duration=766.998s
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1164): in_port=CONTROLLER actions=output:2 data_len=60
+vlan_tci=0x0000,dl_src=42:69:4a:fc:e4:cd,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1165): in_port=CONTROLLER actions=output:1 data_len=60
+vlan_tci=0x0000,dl_src=e2:ce:28:c0:15:3a,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_IN (OF1.3) (xid=0x0): cookie=0x0 total_len=60 in_port=3 (via action) data_len=60 (unbuffered)
+vlan_tci=0x0000,dl_src=e6:c1:06:50:72:f5,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPST_PORT request (OF1.3) (xid=0x845e1166): port_no=ANY
+OFPST_PORT reply (OF1.3) (xid=0x845e1166): 5 ports
+  port LOCAL: rx pkts=0, bytes=0, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=0, bytes=0, drop=0, errs=0, coll=0
+           duration=767.985s
+  port  4: rx pkts=379, bytes=24458, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=380, bytes=24518, drop=0, errs=0, coll=0
+           duration=768.002s
+  port  1: rx pkts=375, bytes=36458, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=739, bytes=59724, drop=0, errs=0, coll=0
+           duration=768.001s
+  port  2: rx pkts=18, bytes=1472, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=383, bytes=24836, drop=0, errs=0, coll=0
+           duration=767.999s
+  port  3: rx pkts=737, bytes=59504, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=733, bytes=59085, drop=0, errs=0, coll=0
+           duration=768s
+OFPT_PACKET_IN (OF1.3) (xid=0x0): cookie=0x0 total_len=60 in_port=4 (via action) data_len=60 (unbuffered)
+vlan_tci=0x0000,dl_src=26:00:a5:31:6a:e8,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1167): in_port=CONTROLLER actions=output:3 data_len=60
+vlan_tci=0x0000,dl_src=e2:63:73:71:71:2c,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1168): in_port=CONTROLLER actions=output:4 data_len=60
+vlan_tci=0x0000,dl_src=5e:67:90:09:f7:25,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPST_PORT request (OF1.3) (xid=0x845e1169): port_no=ANY
+OFPST_PORT reply (OF1.3) (xid=0x845e1169): 5 ports
+  port LOCAL: rx pkts=0, bytes=0, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=0, bytes=0, drop=0, errs=0, coll=0
+           duration=768.993s
+  port  4: rx pkts=380, bytes=24518, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=381, bytes=24578, drop=0, errs=0, coll=0
+           duration=769.010s
+  port  1: rx pkts=376, bytes=36556, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=740, bytes=59822, drop=0, errs=0, coll=0
+           duration=769.009s
+  port  2: rx pkts=18, bytes=1472, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=383, bytes=24836, drop=0, errs=0, coll=0
+           duration=769.007s
+  port  3: rx pkts=738, bytes=59602, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=735, bytes=59243, drop=0, errs=0, coll=0
+           duration=769.008s
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e116a): in_port=CONTROLLER actions=output:2 data_len=60
+vlan_tci=0x0000,dl_src=42:69:4a:fc:e4:cd,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e116b): in_port=CONTROLLER actions=output:1 data_len=60
+vlan_tci=0x0000,dl_src=e2:ce:28:c0:15:3a,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_IN (OF1.3) (xid=0x0): cookie=0x0 total_len=60 in_port=3 (via action) data_len=60 (unbuffered)
+vlan_tci=0x0000,dl_src=e6:c1:06:50:72:f5,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPST_PORT request (OF1.3) (xid=0x845e116c): port_no=ANY
+OFPST_PORT reply (OF1.3) (xid=0x845e116c): 5 ports
+  port LOCAL: rx pkts=0, bytes=0, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=0, bytes=0, drop=0, errs=0, coll=0
+           duration=769.999s
+  port  4: rx pkts=380, bytes=24518, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=381, bytes=24578, drop=0, errs=0, coll=0
+           duration=770.016s
+  port  1: rx pkts=377, bytes=36654, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=742, bytes=59980, drop=0, errs=0, coll=0
+           duration=770.015s
+  port  2: rx pkts=18, bytes=1472, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=384, bytes=24896, drop=0, errs=0, coll=0
+           duration=770.013s
+  port  3: rx pkts=740, bytes=59760, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=736, bytes=59341, drop=0, errs=0, coll=0
+           duration=770.014s
+OFPT_PACKET_IN (OF1.3) (xid=0x0): cookie=0x0 total_len=60 in_port=4 (via action) data_len=60 (unbuffered)
+vlan_tci=0x0000,dl_src=26:00:a5:31:6a:e8,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e116d): in_port=CONTROLLER actions=output:3 data_len=60
+vlan_tci=0x0000,dl_src=e2:63:73:71:71:2c,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e116e): in_port=CONTROLLER actions=output:4 data_len=60
+vlan_tci=0x0000,dl_src=5e:67:90:09:f7:25,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPST_PORT request (OF1.3) (xid=0x845e116f): port_no=ANY
+OFPST_PORT reply (OF1.3) (xid=0x845e116f): 5 ports
+  port LOCAL: rx pkts=0, bytes=0, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=0, bytes=0, drop=0, errs=0, coll=0
+           duration=770.999s
+  port  4: rx pkts=381, bytes=24578, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=382, bytes=24638, drop=0, errs=0, coll=0
+           duration=771.016s
+  port  1: rx pkts=378, bytes=36752, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=743, bytes=60078, drop=0, errs=0, coll=0
+           duration=771.015s
+  port  2: rx pkts=18, bytes=1472, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=384, bytes=24896, drop=0, errs=0, coll=0
+           duration=771.013s
+  port  3: rx pkts=741, bytes=59858, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=738, bytes=59499, drop=0, errs=0, coll=0
+           duration=771.014s
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1170): in_port=CONTROLLER actions=output:2 data_len=60
+vlan_tci=0x0000,dl_src=42:69:4a:fc:e4:cd,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1171): in_port=CONTROLLER actions=output:1 data_len=60
+vlan_tci=0x0000,dl_src=e2:ce:28:c0:15:3a,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPST_PORT request (OF1.3) (xid=0x845e1172): port_no=ANY
+OFPST_PORT reply (OF1.3) (xid=0x845e1172): 5 ports
+  port LOCAL: rx pkts=0, bytes=0, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=0, bytes=0, drop=0, errs=0, coll=0
+           duration=772.007s
+  port  4: rx pkts=381, bytes=24578, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=382, bytes=24638, drop=0, errs=0, coll=0
+           duration=772.024s
+  port  1: rx pkts=379, bytes=36850, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=745, bytes=60236, drop=0, errs=0, coll=0
+           duration=772.023s
+  port  2: rx pkts=18, bytes=1472, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=385, bytes=24956, drop=0, errs=0, coll=0
+           duration=772.021s
+  port  3: rx pkts=742, bytes=59956, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=739, bytes=59597, drop=0, errs=0, coll=0
+           duration=772.022s
+OFPT_PACKET_IN (OF1.3) (xid=0x0): cookie=0x0 total_len=60 in_port=3 (via action) data_len=60 (unbuffered)
+vlan_tci=0x0000,dl_src=e6:c1:06:50:72:f5,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_IN (OF1.3) (xid=0x0): cookie=0x0 total_len=60 in_port=4 (via action) data_len=60 (unbuffered)
+vlan_tci=0x0000,dl_src=26:00:a5:31:6a:e8,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPST_PORT request (OF1.3) (xid=0x845e1173): port_no=ANY
+OFPST_PORT reply (OF1.3) (xid=0x845e1173): 5 ports
+  port LOCAL: rx pkts=0, bytes=0, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=0, bytes=0, drop=0, errs=0, coll=0
+           duration=773.008s
+  port  4: rx pkts=382, bytes=24638, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=382, bytes=24638, drop=0, errs=0, coll=0
+           duration=773.025s
+  port  1: rx pkts=380, bytes=36948, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=746, bytes=60334, drop=0, errs=0, coll=0
+           duration=773.024s
+  port  2: rx pkts=18, bytes=1472, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=385, bytes=24956, drop=0, errs=0, coll=0
+           duration=773.022s
+  port  3: rx pkts=744, bytes=60114, drop=0, errs=0, frame=0, over=0, crc=0
+           tx pkts=740, bytes=59695, drop=0, errs=0, coll=0
+           duration=773.023s
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1174): in_port=CONTROLLER actions=output:3 data_len=60
+vlan_tci=0x0000,dl_src=e2:63:73:71:71:2c,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+OFPT_PACKET_OUT (OF1.3) (xid=0x845e1175): in_port=CONTROLLER actions=output:4 data_len=60
+vlan_tci=0x0000,dl_src=5e:67:90:09:f7:25,dl_dst=01:80:c2:00:00:0e,dl_type=0x88cc
+2026-12-13T09:36:00Z|00001|fatal_signal|WARN|terminating with signal 15 (Terminated)

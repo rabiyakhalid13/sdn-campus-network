@@ -1,0 +1,20 @@
+===== c1 =====
+ cookie=0xca00000000000001, duration=49.788s, table=0, n_packets=50, n_bytes=4900, idle_timeout=30, send_flow_rem priority=100,ip,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:01 actions=output:2
+ cookie=0xca00000000000002, duration=49.788s, table=0, n_packets=49, n_bytes=4802, idle_timeout=30, send_flow_rem priority=100,ip,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:05 actions=output:4
+===== c2 =====
+===== d1 =====
+ cookie=0xca00000000000001, duration=49.846s, table=0, n_packets=50, n_bytes=4900, idle_timeout=30, send_flow_rem priority=100,ip,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:01 actions=output:3
+ cookie=0xca00000000000002, duration=49.844s, table=0, n_packets=49, n_bytes=4802, idle_timeout=30, send_flow_rem priority=100,ip,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:05 actions=output:1
+===== d2 =====
+===== d3 =====
+ cookie=0xca00000000000001, duration=49.906s, table=0, n_packets=50, n_bytes=4900, idle_timeout=30, send_flow_rem priority=100,ip,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0xca00000000000002, duration=49.906s, table=0, n_packets=49, n_bytes=4802, idle_timeout=30, send_flow_rem priority=100,ip,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:05 actions=output:3
+===== d4 =====
+===== a1 =====
+ cookie=0xca00000000000001, duration=49.988s, table=0, n_packets=50, n_bytes=4900, idle_timeout=30, send_flow_rem priority=100,ip,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0xca00000000000002, duration=49.987s, table=0, n_packets=49, n_bytes=4802, idle_timeout=30, send_flow_rem priority=100,ip,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:05 actions=output:3
+===== a2 =====
+===== a3 =====
+ cookie=0xca00000000000001, duration=50.032s, table=0, n_packets=49, n_bytes=4802, idle_timeout=30, send_flow_rem priority=100,ip,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:01 actions=output:3
+ cookie=0xca00000000000002, duration=50.032s, table=0, n_packets=49, n_bytes=4802, idle_timeout=30, send_flow_rem priority=100,ip,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:05 actions=output:1
+===== a4 =====
