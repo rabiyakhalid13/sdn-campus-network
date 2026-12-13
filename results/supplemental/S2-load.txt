@@ -1,0 +1,29 @@
+
+Pre-flight check: pingall
+*** Ping: testing ping reachability
+h1 -> h2 h3 h4 h5 h6 h7 h8 
+h2 -> h1 h3 h4 h5 h6 h7 h8 
+h3 -> h1 h2 h4 h5 h6 h7 h8 
+h4 -> h1 h2 h3 h5 h6 h7 h8 
+h5 -> h1 h2 h3 h4 h6 h7 h8 
+h6 -> h1 h2 h3 h4 h5 h7 h8 
+h7 -> h1 h2 h3 h4 h5 h6 h8 
+h8 -> h1 h2 h3 h4 h5 h6 h7 
+*** Results: 0% dropped (56/56 received)
+*** Ping: testing ping reachability
+h1 -> h2 h3 h4 h5 h6 h7 h8 
+h2 -> h1 h3 h4 h5 h6 h7 h8 
+h3 -> h1 h2 h4 h5 h6 h7 h8 
+h4 -> h1 h2 h3 h5 h6 h7 h8 
+h5 -> h1 h2 h3 h4 h6 h7 h8 
+h6 -> h1 h2 h3 h4 h5 h7 h8 
+h7 -> h1 h2 h3 h4 h5 h6 h8 
+h8 -> h1 h2 h3 h4 h5 h6 h7 
+*** Results: 0% dropped (56/56 received)
+First route and two samples: ['a1', 'd2', 'c1', 'd4', 'a3'] [{'timestamp': '1797170826.266172', 'src_switch': '7', 'src_port': '4', 'dst_switch': '4', 'dst_port': '3', 'utilization': '0.8264340809542822'}, {'timestamp': '1797170827.2688553', 'src_switch': '7', 'src_port': '4', 'dst_switch': '4', 'dst_port': '3', 'utilization': '0.822703177713842'}]
+Second start and new routes: 1797170828.1146848 {'event': 'install', 'timestamp': 1797170828.1478853, 'routes': {'h2-h6': ['a1', 'd1', 'c2', 'd3', 'a3'], 'h6-h2': ['a3', 'd3', 'c2', 'd1', 'a1']}}
+
+Saved run: S2_load_r01_20261213_190614
+Summary CSV: /home/vboxuser1/hassan-ee41134/results/supplemental/raw/summary.csv
+Raw logs: /home/vboxuser1/hassan-ee41134/results/supplemental/raw/S2_load_r01_20261213_190614
+Controller stats expected at: /home/vboxuser1/hassan-ee41134/results/supplemental/controller_stats/S2_load_r01_20261213_190614.csv

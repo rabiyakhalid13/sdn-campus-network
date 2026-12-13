@@ -1,0 +1,49 @@
+{"event": "install", "timestamp": 1797170692.0428302, "routes": {"h2-h1": ["a1"], "h1-h2": ["a1"]}}
+{"event": "install", "timestamp": 1797170692.0621161, "routes": {"h3-h1": ["a2", "d1", "a1"], "h1-h3": ["a1", "d1", "a2"]}}
+{"event": "install", "timestamp": 1797170692.085197, "routes": {"h4-h1": ["a2", "d1", "a1"], "h1-h4": ["a1", "d1", "a2"]}}
+{"event": "install", "timestamp": 1797170692.1088967, "routes": {"h5-h1": ["a3", "d3", "c1", "d1", "a1"], "h1-h5": ["a1", "d1", "c1", "d3", "a3"]}}
+{"event": "install", "timestamp": 1797170692.1406713, "routes": {"h6-h1": ["a3", "d3", "c1", "d1", "a1"], "h1-h6": ["a1", "d1", "c1", "d3", "a3"]}}
+{"event": "install", "timestamp": 1797170692.178228, "routes": {"h7-h1": ["a4", "d3", "c1", "d1", "a1"], "h1-h7": ["a1", "d1", "c1", "d3", "a4"]}}
+{"event": "install", "timestamp": 1797170692.214019, "routes": {"h8-h1": ["a4", "d3", "c1", "d1", "a1"], "h1-h8": ["a1", "d1", "c1", "d3", "a4"]}}
+{"event": "install", "timestamp": 1797170692.2456589, "routes": {"h2-h3": ["a1", "d1", "a2"], "h3-h2": ["a2", "d1", "a1"]}}
+{"event": "install", "timestamp": 1797170692.264501, "routes": {"h2-h4": ["a1", "d1", "a2"], "h4-h2": ["a2", "d1", "a1"]}}
+{"event": "install", "timestamp": 1797170692.2881558, "routes": {"h2-h5": ["a1", "d1", "c1", "d3", "a3"], "h5-h2": ["a3", "d3", "c1", "d1", "a1"]}}
+{"event": "install", "timestamp": 1797170692.3227026, "routes": {"h2-h6": ["a1", "d1", "c1", "d3", "a3"], "h6-h2": ["a3", "d3", "c1", "d1", "a1"]}}
+{"event": "install", "timestamp": 1797170692.355878, "routes": {"h2-h7": ["a1", "d1", "c1", "d3", "a4"], "h7-h2": ["a4", "d3", "c1", "d1", "a1"]}}
+{"event": "install", "timestamp": 1797170692.3877888, "routes": {"h2-h8": ["a1", "d1", "c1", "d3", "a4"], "h8-h2": ["a4", "d3", "c1", "d1", "a1"]}}
+{"event": "install", "timestamp": 1797170692.4476764, "routes": {"h3-h4": ["a2"], "h4-h3": ["a2"]}}
+{"event": "install", "timestamp": 1797170692.464383, "routes": {"h3-h5": ["a2", "d1", "c1", "d3", "a3"], "h5-h3": ["a3", "d3", "c1", "d1", "a2"]}}
+{"event": "install", "timestamp": 1797170692.5026407, "routes": {"h3-h6": ["a2", "d1", "c1", "d3", "a3"], "h6-h3": ["a3", "d3", "c1", "d1", "a2"]}}
+{"event": "install", "timestamp": 1797170692.538164, "routes": {"h3-h7": ["a2", "d1", "c1", "d3", "a4"], "h7-h3": ["a4", "d3", "c1", "d1", "a2"]}}
+{"event": "install", "timestamp": 1797170692.5712922, "routes": {"h3-h8": ["a2", "d1", "c1", "d3", "a4"], "h8-h3": ["a4", "d3", "c1", "d1", "a2"]}}
+{"event": "install", "timestamp": 1797170692.6422436, "routes": {"h4-h5": ["a2", "d1", "c1", "d3", "a3"], "h5-h4": ["a3", "d3", "c1", "d1", "a2"]}}
+{"event": "install", "timestamp": 1797170692.6766064, "routes": {"h4-h6": ["a2", "d1", "c1", "d3", "a3"], "h6-h4": ["a3", "d3", "c1", "d1", "a2"]}}
+{"event": "install", "timestamp": 1797170692.7169425, "routes": {"h4-h7": ["a2", "d1", "c1", "d3", "a4"], "h7-h4": ["a4", "d3", "c1", "d1", "a2"]}}
+{"event": "install", "timestamp": 1797170692.7502859, "routes": {"h4-h8": ["a2", "d1", "c1", "d3", "a4"], "h8-h4": ["a4", "d3", "c1", "d1", "a2"]}}
+{"event": "install", "timestamp": 1797170692.8828928, "routes": {"h5-h6": ["a3"], "h6-h5": ["a3"]}}
+{"event": "install", "timestamp": 1797170692.8975785, "routes": {"h5-h7": ["a3", "d3", "a4"], "h7-h5": ["a4", "d3", "a3"]}}
+{"event": "install", "timestamp": 1797170692.9202192, "routes": {"h5-h8": ["a3", "d3", "a4"], "h8-h5": ["a4", "d3", "a3"]}}
+{"event": "install", "timestamp": 1797170693.0811772, "routes": {"h6-h7": ["a3", "d3", "a4"], "h7-h6": ["a4", "d3", "a3"]}}
+{"event": "install", "timestamp": 1797170693.1106405, "routes": {"h6-h8": ["a3", "d3", "a4"], "h8-h6": ["a4", "d3", "a3"]}}
+{"event": "install", "timestamp": 1797170693.4607654, "routes": {"h7-h8": ["a4"], "h8-h7": ["a4"]}}
+{"event": "install", "timestamp": 1797170728.3381274, "routes": {"h1-h5": ["a1", "d1", "c1", "d3", "a3"], "h5-h1": ["a3", "d3", "c1", "d1", "a1"]}}
+{"event": "install", "timestamp": 1797170733.3741565, "routes": {"h2-h6": ["a1", "d1", "c1", "d3", "a3"], "h6-h2": ["a3", "d3", "c1", "d1", "a1"]}}
+{"event": "install", "timestamp": 1797170763.1944587, "routes": {"h5-h1": ["a3", "d3", "c1", "d1", "a1"], "h1-h5": ["a1", "d1", "c1", "d3", "a3"]}}
+{"event": "install", "timestamp": 1797170772.3455546, "routes": {"h6-h2": ["a3", "d3", "c1", "d1", "a1"], "h2-h6": ["a1", "d1", "c1", "d3", "a3"]}}
+{"event": "down", "timestamp": 1797170772.605862, "link": ["d1", "a1"]}
+{"event": "down", "timestamp": 1797170772.7950196, "link": ["d2", "a1"]}
+{"event": "down", "timestamp": 1797170772.8044107, "link": ["a2", "d2"]}
+{"event": "down", "timestamp": 1797170772.8179958, "link": ["a2", "d1"]}
+{"event": "down", "timestamp": 1797170773.3481476, "link": ["a4", "d4"]}
+{"event": "down", "timestamp": 1797170773.3549612, "link": ["d3", "a4"]}
+{"event": "down", "timestamp": 1797170773.3554578, "link": ["a3", "d3"]}
+{"event": "down", "timestamp": 1797170773.3557458, "link": ["a3", "d4"]}
+{"event": "down", "timestamp": 1797170773.4062731, "link": ["c2", "c1"]}
+{"event": "down", "timestamp": 1797170773.406587, "link": ["c2", "d1"]}
+{"event": "down", "timestamp": 1797170773.4071333, "link": ["c1", "d1"]}
+{"event": "down", "timestamp": 1797170773.4351835, "link": ["d2", "c1"]}
+{"event": "down", "timestamp": 1797170774.1434722, "link": ["c2", "d4"]}
+{"event": "down", "timestamp": 1797170774.1437092, "link": ["c1", "d4"]}
+{"event": "down", "timestamp": 1797170774.143872, "link": ["d2", "c2"]}
+{"event": "down", "timestamp": 1797170774.1478372, "link": ["d3", "c2"]}
+{"event": "down", "timestamp": 1797170774.148279, "link": ["d3", "c1"]}

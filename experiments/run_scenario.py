@@ -31,6 +31,10 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from campus_sdn.topology.config import SWITCH_LINKS
+if __package__:
+    from .verify_windows import peak_window
+else:
+    from verify_windows import peak_window
 
 
 SUMMARY_FIELDS = [
@@ -167,23 +171,12 @@ def parse_ping(path, failure_epoch=None):
     }
 
 
-def read_max_utilization(stats_path):
-    """Read Dinnar's agreed CSV format; utilization is a fraction from 0.0 to 1.0."""
+def measured_peak(folder, stats_path):
     if not stats_path.exists():
         return None
-    values = []
-    try:
-        with stats_path.open("r", newline="", encoding="utf-8") as handle:
-            reader = csv.DictReader(handle)
-            for row in reader:
-                raw = row.get("utilization")
-                if raw is None or raw == "":
-                    continue
-                number = float(raw)
-                values.append(number * 100.0 if number <= 1.0 else number)
-    except (OSError, ValueError, csv.Error):
-        return None
-    return max(values) if values else None
+    window = peak_window(folder, stats_path)
+    (folder / "window.json").write_text(json.dumps(window, indent=2))
+    return window["peak_pct"]
 
 
 def start_iperf_server(host, port):
@@ -293,7 +286,7 @@ def run_scenario(args):
     results_dir = args.results_dir.resolve()
     raw_dir = results_dir / "raw"
     run_dir = raw_dir / run_id
-    run_dir.mkdir(parents=True, exist_ok=True)
+    run_dir.mkdir(parents=True, exist_ok=False)
     stats_path = results_dir / "controller_stats" / (run_id + ".csv")
     stats_path.parent.mkdir(parents=True, exist_ok=True)
     controller_log_path = run_dir / "controller.log"
@@ -362,6 +355,11 @@ def run_scenario(args):
 
         hosts = {name: network.get(name) for name in ["h1", "h2", "h5", "h6"]}
 
+        if args.supplemental:
+            import controlled
+            # The controller gives preflight IPv4 rules a 30-second idle timeout.
+            time.sleep(33)
+
         if args.scenario == "S1":
             server = start_iperf_server(hosts["h5"], 5201)
             time.sleep(0.5)
@@ -383,7 +381,7 @@ def run_scenario(args):
             summary_rows.append(build_summary(
                 run_id, "S1", args.policy, args.trial, "udp_h1_h5",
                 "h1", "h5", "UDP", 2, iperf_data, ping_data,
-                max_utilization=read_max_utilization(stats_path), stats_path=stats_path,
+                max_utilization=measured_peak(run_dir, stats_path), stats_path=stats_path,
             ))
             timeseries_rows += add_timeseries_rows(
                 run_id, "S1", args.policy, args.trial, "udp_h1_h5", iperf_data
@@ -395,10 +393,14 @@ def run_scenario(args):
             time.sleep(0.5)
             path_one = run_dir / "iperf_h1_h5.json"
             path_two = run_dir / "iperf_h2_h6.json"
+            first_start = time.time()
             client_one, file_one = start_iperf_client(
                 hosts["h1"], hosts["h5"], 5201, args.duration, path_one, "8M"
             )
             time.sleep(5)
+            if args.supplemental:
+                controlled.load_check(run_dir, stats_path, first_start)
+            second_start = time.time()
             client_two, file_two = start_iperf_client(
                 hosts["h2"], hosts["h6"], 5202, args.duration, path_two, "8M"
             )
@@ -406,6 +408,9 @@ def run_scenario(args):
             wait_for_client(client_two, file_two, args.duration + 20)
             stop_process(server_one)
             stop_process(server_two)
+            if args.supplemental:
+                controlled.check_second(run_dir, second_start)
+            peak = measured_peak(run_dir, stats_path)
             for flow_name, source, destination, path in (
                 ("udp_h1_h5", "h1", "h5", path_one),
                 ("udp_h2_h6", "h2", "h6", path_two),
@@ -414,7 +419,7 @@ def run_scenario(args):
                 summary_rows.append(build_summary(
                     run_id, "S2", args.policy, args.trial, flow_name,
                     source, destination, "UDP", 8, data,
-                    max_utilization=read_max_utilization(stats_path), stats_path=stats_path,
+                    max_utilization=peak, stats_path=stats_path,
                 ))
                 timeseries_rows += add_timeseries_rows(
                     run_id, "S2", args.policy, args.trial, flow_name, data
@@ -439,8 +444,18 @@ def run_scenario(args):
             )
             start_time = time.monotonic()
             time.sleep(max(0.0, args.failure_at - (time.monotonic() - start_time)))
+            if args.supplemental:
+                routes = controlled.active_routes(run_dir)
+                forward = routes["h1-h5"]
+                failure_link = tuple(forward[:2])
+                if link_type_for(failure_link) != "access-distribution":
+                    raise RuntimeError("No active access uplink")
+                print("Confirmed paths before failure:", routes, flush=True)
             failure_epoch = time.time()
             apply_link_failure(network, failure_link)
+            (run_dir / "injection.json").write_text(json.dumps({
+                "epoch": failure_epoch, "link": failure_link
+            }))
             failed_links = 1
             wait_for_client(client, client_file, args.duration + 20)
             stop_process(ping_process)
@@ -449,11 +464,14 @@ def run_scenario(args):
             stop_process(server)
             iperf_data = parse_iperf(client_path)
             ping_data = parse_ping(ping_path, failure_epoch)
+            if args.supplemental:
+                controlled.comparison(run_dir, failure_link, failure_epoch,
+                                      ping_data["recovery_time_ms"])
             summary_rows.append(build_summary(
                 run_id, "S3", args.policy, args.trial, "udp_h1_h5",
                 "h1", "h5", "UDP", 5, iperf_data, ping_data,
                 failure_link=failure_link, failed_links=1,
-                max_utilization=read_max_utilization(stats_path), stats_path=stats_path,
+                max_utilization=measured_peak(run_dir, stats_path), stats_path=stats_path,
             ))
             timeseries_rows += add_timeseries_rows(
                 run_id, "S3", args.policy, args.trial, "udp_h1_h5", iperf_data
@@ -499,7 +517,7 @@ def run_scenario(args):
                 run_id, "S4", args.policy, args.trial, "tcp_h1_h5",
                 "h1", "h5", "TCP", "TCP default", iperf_data, ping_data,
                 failure_link=failure_link, failed_links=failed_links,
-                max_utilization=read_max_utilization(stats_path), stats_path=stats_path,
+                max_utilization=measured_peak(run_dir, stats_path), stats_path=stats_path,
             ))
             timeseries_rows += add_timeseries_rows(
                 run_id, "S4", args.policy, args.trial, "tcp_h1_h5", iperf_data
@@ -540,7 +558,13 @@ def main():
                         help="Inter-switch link to fail, e.g. a1-d1 or d1-c1.")
     parser.add_argument("--failed-links", type=int, choices=[0, 1], default=0,
                         help="S4 only: project-plan scope is zero or one failed link.")
+    parser.add_argument("--supplemental", action="store_true",
+                        help="Isolated S2 or active-uplink S3 check with observe_trial.py")
     args = parser.parse_args()
+    if args.supplemental:
+        if args.scenario not in ("S2", "S3") or "observe_trial.py" not in args.controller_command:
+            parser.error("Use S2 or S3 with the experiment observer")
+        args.results_dir = args.results_dir / "supplemental"
 
     if args.duration < 15:
         parser.error("--duration should be at least 15 seconds for the required scenarios")

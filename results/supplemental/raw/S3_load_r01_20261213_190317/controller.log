@@ -1,0 +1,43 @@
+loading app experiments/observe_trial.py
+loading app ryu.controller.ofp_handler
+loading app ryu.topology.switches
+loading app ryu.controller.ofp_handler
+instantiating app experiments/observe_trial.py of ObservedCampus
+Routing policy: load_aware
+instantiating app ryu.controller.ofp_handler of OFPHandler
+instantiating app ryu.topology.switches of Switches
+Initial topology ready: 10 switches, 17 links
+Paths 00:00:00:00:00:02 -> 00:00:00:00:00:01: forward=[7] reverse=[7]
+Paths 00:00:00:00:00:03 -> 00:00:00:00:00:01: forward=[8, 3, 7] reverse=[7, 4, 8]
+Paths 00:00:00:00:00:04 -> 00:00:00:00:00:01: forward=[8, 3, 7] reverse=[7, 4, 8]
+Paths 00:00:00:00:00:05 -> 00:00:00:00:00:01: forward=[9, 5, 1, 4, 7] reverse=[7, 3, 2, 6, 9]
+Paths 00:00:00:00:00:06 -> 00:00:00:00:00:01: forward=[9, 5, 1, 4, 7] reverse=[7, 3, 2, 6, 9]
+Paths 00:00:00:00:00:07 -> 00:00:00:00:00:01: forward=[10, 5, 2, 4, 7] reverse=[7, 4, 1, 6, 10]
+Paths 00:00:00:00:00:08 -> 00:00:00:00:00:01: forward=[10, 5, 2, 4, 7] reverse=[7, 4, 1, 6, 10]
+Paths 00:00:00:00:00:02 -> 00:00:00:00:00:03: forward=[7, 3, 8] reverse=[8, 4, 7]
+Paths 00:00:00:00:00:02 -> 00:00:00:00:00:04: forward=[7, 3, 8] reverse=[8, 4, 7]
+Paths 00:00:00:00:00:02 -> 00:00:00:00:00:05: forward=[7, 4, 1, 5, 9] reverse=[9, 6, 2, 4, 7]
+Paths 00:00:00:00:00:02 -> 00:00:00:00:00:06: forward=[7, 4, 1, 5, 9] reverse=[9, 6, 2, 4, 7]
+Paths 00:00:00:00:00:02 -> 00:00:00:00:00:07: forward=[7, 4, 1, 6, 10] reverse=[10, 5, 2, 4, 7]
+Paths 00:00:00:00:00:02 -> 00:00:00:00:00:08: forward=[7, 4, 1, 6, 10] reverse=[10, 5, 2, 4, 7]
+Paths 00:00:00:00:00:03 -> 00:00:00:00:00:04: forward=[8] reverse=[8]
+Paths 00:00:00:00:00:03 -> 00:00:00:00:00:05: forward=[8, 4, 1, 5, 9] reverse=[9, 6, 2, 4, 8]
+Paths 00:00:00:00:00:03 -> 00:00:00:00:00:06: forward=[8, 4, 1, 5, 9] reverse=[9, 6, 2, 4, 8]
+Paths 00:00:00:00:00:03 -> 00:00:00:00:00:07: forward=[8, 4, 1, 6, 10] reverse=[10, 5, 2, 4, 8]
+Paths 00:00:00:00:00:03 -> 00:00:00:00:00:08: forward=[8, 4, 1, 6, 10] reverse=[10, 5, 2, 4, 8]
+Paths 00:00:00:00:00:04 -> 00:00:00:00:00:05: forward=[8, 4, 1, 5, 9] reverse=[9, 6, 2, 4, 8]
+Paths 00:00:00:00:00:04 -> 00:00:00:00:00:06: forward=[8, 4, 1, 5, 9] reverse=[9, 6, 2, 4, 8]
+Paths 00:00:00:00:00:04 -> 00:00:00:00:00:07: forward=[8, 4, 1, 6, 10] reverse=[10, 5, 2, 4, 8]
+Paths 00:00:00:00:00:04 -> 00:00:00:00:00:08: forward=[8, 4, 1, 6, 10] reverse=[10, 5, 2, 4, 8]
+Paths 00:00:00:00:00:05 -> 00:00:00:00:00:06: forward=[9] reverse=[9]
+Paths 00:00:00:00:00:05 -> 00:00:00:00:00:07: forward=[9, 6, 10] reverse=[10, 5, 9]
+Paths 00:00:00:00:00:05 -> 00:00:00:00:00:08: forward=[9, 6, 10] reverse=[10, 5, 9]
+Paths 00:00:00:00:00:06 -> 00:00:00:00:00:07: forward=[9, 6, 10] reverse=[10, 5, 9]
+Paths 00:00:00:00:00:06 -> 00:00:00:00:00:08: forward=[9, 6, 10] reverse=[10, 5, 9]
+Paths 00:00:00:00:00:07 -> 00:00:00:00:00:08: forward=[10] reverse=[10]
+Paths 00:00:00:00:00:01 -> 00:00:00:00:00:05: forward=[7, 3, 2, 5, 9] reverse=[9, 5, 2, 3, 7]
+Paths 00:00:00:00:00:01 -> 00:00:00:00:00:05: forward=[7, 3, 2, 5, 9] reverse=[9, 5, 2, 3, 7]
+Paths 00:00:00:00:00:01 -> 00:00:00:00:00:05: forward=[7, 4, 1, 6, 9] reverse=[9, 6, 1, 4, 7]
+Link 3-7 down: 1 host pairs affected
+No bidirectional path for 00:00:00:00:00:01 -> 00:00:00:00:00:05
+Link 4-7 down: 1 host pairs affected
