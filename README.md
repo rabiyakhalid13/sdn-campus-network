@@ -51,7 +51,7 @@ For a new live experiment batch, use a separate working copy with a fresh result
 ```text
 .
 ├── config/                       # Configuration directory
-├── docs/                         # Architecture, experiments and member notes
+├── docs/                         # Architecture, experiments and final report
 ├── src/campus_sdn/
 │   ├── controller/               # Ryu app, routing policies, flows and recovery
 │   ├── topology/                 # Hassan's Mininet topology and topology config
@@ -149,8 +149,12 @@ python3 experiments/analyze_results.py
 ```
 
 The analysis script saves tables under `results/raw/` and figures under
-`results/reports/figures/`. The S2 maximum-utilization chart requires real port
-statistics from Dinnar's module.
+`results/reports/figures/`. The runner measures the highest directional utilization during the
+iperf3 transfer, using its start timestamp and receiver duration. For S2 it
+counts only samples within the overlap of both transfers. S3 records the link
+and failure-command start in each new run's `injection.json`. The detailed
+`failure_injection.json` request bracket is also retained for the recovery
+comparison tool. These are future-run changes; historical measurements stay unchanged.
 
 ## Run the recovery demo and 60 trials on the laptop
 
@@ -160,13 +164,22 @@ with system packages enabled. The controller runs in `.venv/controller`
 with Python 3.9.25, Ryu 4.34 and eventlet 0.30.2. The analysis interpreter
 uses pandas 2.3.3 and Matplotlib 3.11.2.
 
-Install the system services from an administrator terminal, then launch the
-demo and batch from the repository root:
+For a new batch, use a separate checkout with empty result directories.
+The recorded laptop used system Python 3.14.4 and a separate Python 3.9.25
+installation for the controller. With both interpreters available, prepare
+the two environments from the repository root. These setup commands use
+the recorded versions. A fresh laptop installation remains untested.
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y mininet openvswitch-switch iperf3
+sudo apt-get install -y mininet openvswitch-switch iperf3 python3-venv python3-dev build-essential
 sudo systemctl enable --now openvswitch-switch
+/usr/bin/python3 -m venv --system-site-packages .venv
+.venv/bin/python -m pip install pandas==2.3.3 matplotlib==3.11.2
+python3.9 -m venv .venv/controller
+.venv/controller/bin/python -m pip install pip==24.0 setuptools==58.0.4 wheel==0.43.0
+.venv/controller/bin/python -m pip install --no-build-isolation -r requirements-controller-py39.txt
+.venv/controller/bin/ryu-manager --version
 sudo bash scripts/run_laptop_experiments.sh
 ```
 
@@ -175,19 +188,10 @@ under `results/demo/`. It checks the controller log for recovery confirmation
 before starting the 60 measured trials. The batch writes its own summary,
 interval data and figures under `results/`.
 
-## Development notes
-
-Each member should work on a separate branch and open a pull request for review.
-Hassan's branch can be named `hassan-topology`. Do not push directly to `main`
-unless the group explicitly agrees. See the member-specific notes in `docs/`.
-
-## Design documents and earlier planning notes
+## Design documents
 
 - [System architecture](docs/architecture.md)
 - [Experiment plan](docs/experiments.md)
-- [Hassan integration contract](docs/HASSAN_INTEGRATION.md)
-- [Hassan report contribution](docs/hassan_report_section.md)
-- [Hassan task checklist](docs/hassan_task_checklist.md)
 
 ## Rabiya's verified Ubuntu VM setup
 

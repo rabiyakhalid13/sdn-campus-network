@@ -67,3 +67,16 @@ Baseline latest main reviewed: `ee41134` (merge PR #9). Review sandbox: CPython 
 7. Upload ONE organized package through the actual portal, with report/slides separately only if portal fields request them. A GitHub link alone is not a substitute unless instructor explicitly accepts it.
 
 Do not hide remaining gaps by deleting the checklist, claiming every objective passed, or rebuilding the entire system just before the deadline. Optional extensions are excluded by the project plan.
+
+## PR11 reconciliation follow-up
+
+The reviewed PR11 integration preserves traffic-window peak selection (S2 uses
+the transfer intersection), refuses run-directory collisions, removes redundant
+preparation notes and keeps both injection metadata formats. Useful CSV/environment
+contract details now live in RABIYA_CONTROLLER_INTERFACES.md. Eight new tests bring
+the strict reviewed suite to 56 passing tests, zero skips; see
+`docs/verification/pr11-review-tests.txt`. Saved-data window calculations accepted
+all 60 unique trials and matched supplied summary peaks within 0.01 percentage
+points, without rewriting them. This does not supply fresh S2 decision evidence,
+new live recovery measurements, or a clean-machine install verification. The
+original 48-test review statement remains a record of that earlier review.

@@ -8,8 +8,7 @@ Examples (run from the repository root, inside the shared Ubuntu VM):
       --controller-command 'ryu-manager path/to/controller_app.py'
 
 The controller command is optional. When supplied, this script starts it and sets
-SDN_POLICY, SDN_RUN_ID and SDN_STATS_CSV in its environment. Rabiya/Dinnar must
-use the small integration contract in docs/HASSAN_INTEGRATION.md.
+SDN_POLICY, SDN_RUN_ID and SDN_STATS_CSV in its environment.
 """
 
 import argparse
@@ -167,23 +166,51 @@ def parse_ping(path, failure_epoch=None):
     }
 
 
-def read_max_utilization(stats_path):
-    """Read Dinnar's agreed CSV format; utilization is a fraction from 0.0 to 1.0."""
+def read_max_utilization(stats_path, *traffic_files):
+    """Peak across link directions while all measured transfers overlap."""
     if not stats_path.exists():
         return None
-    values = []
-    try:
-        with stats_path.open("r", newline="", encoding="utf-8") as handle:
-            reader = csv.DictReader(handle)
-            for row in reader:
-                raw = row.get("utilization")
-                if raw is None or raw == "":
-                    continue
-                number = float(raw)
-                values.append(number * 100.0 if number <= 1.0 else number)
-    except (OSError, ValueError, csv.Error):
-        return None
-    return max(values) if values else None
+    starts = []
+    ends = []
+    for path in traffic_files:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data.get("error"):
+            raise ValueError(data["error"])
+        stamp = data["start"]["timestamp"]
+        if "timemillisecs" in stamp:
+            start = stamp["timemillisecs"] / 1000
+        else:
+            start = stamp["timesecs"]
+        totals = data["end"]
+        receiver = totals.get("sum_received") or totals["sum"]
+        starts.append(start)
+        ends.append(start + receiver["seconds"])
+
+    window_start = max(starts)
+    window_end = min(ends)
+    with stats_path.open(newline="", encoding="utf-8") as stream:
+        values = [float(row["utilization"]) * 100 for row in csv.DictReader(stream)
+                  if window_start <= float(row["timestamp"]) <= window_end]
+    if not values:
+        raise ValueError("No controller samples during measured traffic")
+    return max(values)
+
+
+def write_failure_metadata(run_dir, failure_link, failure_epoch, request_started):
+    """Keep PR11's short metadata and the detailed timing-comparison format."""
+    returned_epoch = time.time()
+    duration_ms = (time.monotonic() - request_started) * 1000.0
+    (run_dir / "failure_injection.json").write_text(json.dumps({
+        "link": list(failure_link),
+        "request_start_epoch": failure_epoch,
+        "request_return_epoch": returned_epoch,
+        "request_duration_ms": duration_ms,
+        "ping_gap_boundary": "request_start_epoch",
+        "note": "The actual link transition occurs within this request interval."
+    }, indent=2) + "\n", encoding="utf-8")
+    (run_dir / "injection.json").write_text(json.dumps({
+        "epoch": failure_epoch, "link": list(failure_link)
+    }, indent=2) + "\n", encoding="utf-8")
 
 
 def start_iperf_server(host, port):
@@ -293,7 +320,7 @@ def run_scenario(args):
     results_dir = args.results_dir.resolve()
     raw_dir = results_dir / "raw"
     run_dir = raw_dir / run_id
-    run_dir.mkdir(parents=True, exist_ok=True)
+    run_dir.mkdir(parents=True, exist_ok=False)
     stats_path = results_dir / "controller_stats" / (run_id + ".csv")
     stats_path.parent.mkdir(parents=True, exist_ok=True)
     controller_log_path = run_dir / "controller.log"
@@ -383,7 +410,7 @@ def run_scenario(args):
             summary_rows.append(build_summary(
                 run_id, "S1", args.policy, args.trial, "udp_h1_h5",
                 "h1", "h5", "UDP", 2, iperf_data, ping_data,
-                max_utilization=read_max_utilization(stats_path), stats_path=stats_path,
+                max_utilization=read_max_utilization(stats_path, client_path), stats_path=stats_path,
             ))
             timeseries_rows += add_timeseries_rows(
                 run_id, "S1", args.policy, args.trial, "udp_h1_h5", iperf_data
@@ -406,6 +433,7 @@ def run_scenario(args):
             wait_for_client(client_two, file_two, args.duration + 20)
             stop_process(server_one)
             stop_process(server_two)
+            peak = read_max_utilization(stats_path, path_one, path_two)
             for flow_name, source, destination, path in (
                 ("udp_h1_h5", "h1", "h5", path_one),
                 ("udp_h2_h6", "h2", "h6", path_two),
@@ -414,7 +442,7 @@ def run_scenario(args):
                 summary_rows.append(build_summary(
                     run_id, "S2", args.policy, args.trial, flow_name,
                     source, destination, "UDP", 8, data,
-                    max_utilization=read_max_utilization(stats_path), stats_path=stats_path,
+                    max_utilization=peak, stats_path=stats_path,
                 ))
                 timeseries_rows += add_timeseries_rows(
                     run_id, "S2", args.policy, args.trial, flow_name, data
@@ -442,14 +470,7 @@ def run_scenario(args):
             failure_epoch = time.time()
             request_started = time.monotonic()
             apply_link_failure(network, failure_link)
-            (run_dir / "failure_injection.json").write_text(json.dumps({
-                "link": list(failure_link),
-                "request_start_epoch": failure_epoch,
-                "request_return_epoch": time.time(),
-                "request_duration_ms": (time.monotonic() - request_started) * 1000.0,
-                "ping_gap_boundary": "request_start_epoch",
-                "note": "The actual link transition occurs within this request interval."
-            }, indent=2) + "\n", encoding="utf-8")
+            write_failure_metadata(run_dir, failure_link, failure_epoch, request_started)
             failed_links = 1
             wait_for_client(client, client_file, args.duration + 20)
             stop_process(ping_process)
@@ -462,7 +483,7 @@ def run_scenario(args):
                 run_id, "S3", args.policy, args.trial, "udp_h1_h5",
                 "h1", "h5", "UDP", 5, iperf_data, ping_data,
                 failure_link=failure_link, failed_links=1,
-                max_utilization=read_max_utilization(stats_path), stats_path=stats_path,
+                max_utilization=read_max_utilization(stats_path, client_path), stats_path=stats_path,
             ))
             timeseries_rows += add_timeseries_rows(
                 run_id, "S3", args.policy, args.trial, "udp_h1_h5", iperf_data
@@ -508,7 +529,7 @@ def run_scenario(args):
                 run_id, "S4", args.policy, args.trial, "tcp_h1_h5",
                 "h1", "h5", "TCP", "TCP default", iperf_data, ping_data,
                 failure_link=failure_link, failed_links=failed_links,
-                max_utilization=read_max_utilization(stats_path), stats_path=stats_path,
+                max_utilization=read_max_utilization(stats_path, client_path), stats_path=stats_path,
             ))
             timeseries_rows += add_timeseries_rows(
                 run_id, "S4", args.policy, args.trial, "tcp_h1_h5", iperf_data
