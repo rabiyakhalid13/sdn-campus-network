@@ -1,10 +1,11 @@
 """Campus controller: OpenFlow 1.3, topology discovery and reactive IPv4 routes.
 
 Requires the six learning modules and Hassan's topology/config.py.
-See INTEGRATION.md before running. This is not a statistics collector.
+See docs/RABIYA_CONTROLLER_INTERFACES.md for the integrated interfaces.
 """
 
 import os
+import json
 import time
 from collections import Counter
 
@@ -181,7 +182,7 @@ class CampusController(app_manager.RyuApp):
 
     @set_ev_cls(event.EventLinkDelete)
     def link_delete(self, ev):
-        self.handle_link_failure(ev.link.src.dpid, ev.link.dst.dpid)
+        self.handle_link_failure(ev.link.src.dpid, ev.link.dst.dpid, "LinkDelete")
 
     @set_ev_cls(ofp_event.EventOFPPortStatus, MAIN_DISPATCHER)
     def port_status(self, ev):
@@ -199,7 +200,7 @@ class CampusController(app_manager.RyuApp):
             for link in self.graph.links:
                 if ((link.switch1 == dp.id and link.port_on_1 == port.port_no)
                         or (link.switch2 == dp.id and link.port_on_2 == port.port_no)):
-                    self.handle_link_failure(link.switch1, link.switch2)
+                    self.handle_link_failure(link.switch1, link.switch2, "PortStatus")
             for mac, location in list(self.hosts.hosts.items()):
                 if location == key:
                     self.flows.invalidate_host(mac)
@@ -347,9 +348,35 @@ class CampusController(app_manager.RyuApp):
         for cookie in list(self.flows.records):
             self.flows.delete_record(cookie)
 
-    def handle_link_failure(self, switch1, switch2):
-        """Replace routes crossing the failed cable as soon as it goes down."""
+    def _recovery_event(self, context, event, **details):
+        """Machine-readable timing in controller.log; independent of the dashboard.
+
+        The interval starts at controller notification, not at physical failure.
+        A barrier confirms switch processing, not end-to-end packet delivery.
+        """
+        now = time.monotonic()
+        record = {key: value for key, value in context.items() if key != "started"}
+        record.update(event=event, epoch=time.time(),
+                      elapsed_ms=(now - context["started"]) * 1000.0, **details)
+        self.logger.info("RECOVERY_EVENT %s", json.dumps(record, sort_keys=True))
+
+    def handle_link_failure(self, switch1, switch2, event_source="direct"):
+        """Replace affected routes and timestamp the first cable-down notification."""
+        started, detected_epoch = time.monotonic(), time.time()
+        cable = next((link for link in self.graph.links
+                      if {link.switch1, link.switch2} == {switch1, switch2}), None)
+        # PortStatus at both ends and LinkDelete can describe the same outage.
+        # Only a transition from up to down opens a new timing record.
+        if cable is None or not cable.up:
+            return []
+        context = {
+            "recovery_id": "%s-%s-%s" % (min(switch1, switch2),
+                                         max(switch1, switch2), time.monotonic_ns()),
+            "link": sorted((switch1, switch2)), "source": event_source,
+            "detected_epoch": detected_epoch, "started": started,
+        }
         affected = self.lookup_flows_on_link(switch1, switch2)
+        self._recovery_event(context, "detected", affected_directions=len(affected))
 
         for link in self.graph.links:
 
@@ -374,7 +401,9 @@ class CampusController(app_manager.RyuApp):
             self.flows.delete_record(record["cookie"])
         self._cancel_invalid_jobs()
         for source_mac, destination_mac in sorted(pairs):
-            self._install_host_pair(source_mac, destination_mac)
+            self._install_host_pair(source_mac, destination_mac, recovery_context=context)
+        if not pairs:
+            self._recovery_event(context, "unaffected", affected_pairs=0)
         if pairs:
             self.logger.info("Link %s-%s down: %s host pairs affected",
                              switch1, switch2, len(pairs))
@@ -475,7 +504,8 @@ class CampusController(app_manager.RyuApp):
             return
         self._install_host_pair(eth.src, eth.dst, dp.id, msg.data)
 
-    def _install_host_pair(self, source_mac, destination_mac, ingress_switch=None, data=None):
+    def _install_host_pair(self, source_mac, destination_mac, ingress_switch=None, data=None,
+                           recovery_context=None):
         source = self.hosts.get_location(source_mac)
         destination = self.hosts.get_location(destination_mac)
         if source is None or destination is None:
@@ -494,6 +524,9 @@ class CampusController(app_manager.RyuApp):
             if data is None:
                 self.dashboard.event(f"No backup route for {source_mac} / {destination_mac}")
             self.logger.warning("No bidirectional path for %s -> %s", source_mac, destination_mac)
+            if recovery_context is not None:
+                self._recovery_event(recovery_context, "no_route",
+                                     pair=[source_mac, destination_mac])
             return
         try:
             cookies = self.flows.install_bidirectional(
@@ -503,6 +536,9 @@ class CampusController(app_manager.RyuApp):
             if data is None:
                 self.dashboard.event(f"Recovery install failed for {source_mac} / {destination_mac}")
             self.logger.warning("Cannot install path: %s", exc)
+            if recovery_context is not None:
+                self._recovery_event(recovery_context, "install_failed",
+                                     pair=[source_mac, destination_mac], error=str(exc))
             return
 
         # A barrier on every affected connection confirms preceding messages
@@ -512,6 +548,7 @@ class CampusController(app_manager.RyuApp):
         switches = set(forward + reverse)
         job = {
             "pair": pair, "cookies": cookies, "switches": switches,
+            "recovery_context": recovery_context,
             "waiting": set(), "deadline": time.monotonic() + 5,
             "forward": forward, "destination_port": destination[1],
             "ingress_switch": ingress_switch, "data": bytes(data) if data is not None else None,
@@ -540,6 +577,10 @@ class CampusController(app_manager.RyuApp):
             return
         for key in job["waiting"]:
             self.barriers.pop(key, None)
+        if job.get("recovery_context") is not None:
+            self._recovery_event(job["recovery_context"],
+                                 "confirmed" if success else "cancelled",
+                                 pair=list(job["pair"]))
         if job["data"] is None:
             outcome = "confirmed" if success else "cancelled"
             self.dashboard.event(f"Recovery {outcome} for {' / '.join(job['pair'])}")
@@ -591,5 +632,5 @@ class CampusController(app_manager.RyuApp):
                     self._finish_job(job_id, False)
             if self.dashboard_enabled and now >= next_dashboard:
                 self.logger.info("\n%s", self.dashboard.render(self))
-                next_dashboard = now + 5
+                next_dashboard = now + 2
             hub.sleep(1)

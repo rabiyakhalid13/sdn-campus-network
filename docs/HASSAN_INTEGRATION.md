@@ -1,6 +1,6 @@
 # Integration contract for the three group members
 
-Hassan's topology and experiment runner are ready to connect to the controller. The project plan assigns the controller core to Rabiya and the statistics monitor/failure handler to Dinnar. The following small interface keeps the three parts compatible without duplicating their code.
+The topology, experiment runner, controller and monitoring modules are integrated in main. The project plan assigns the controller core to Rabiya and the statistics monitor/failure handler to Dinnar. The following small interface keeps the three parts compatible without duplicating their code.
 
 ## 1. Rabiya: policy selection
 
@@ -25,7 +25,7 @@ if policy_name not in ("hop", "load"):
     raise ValueError("SDN_POLICY must be 'hop' or 'load'")
 ```
 
-This is a proposed team interface, not a claim that the controller already supports it. Rabiya should confirm the exact policy names and startup command before the batch experiment is run.
+The integrated controller implements this contract: `SDN_POLICY=hop|load` maps to `hop_count|load_aware`, and `SDN_STATS_CSV` selects the utilization output. These experiment variables override the standalone CAMPUS settings. The example above illustrates validation; see the current controller for the complete mapping. Use the same port at both ends (Rabiya VM: 6655).
 
 ## 2. Dinnar: utilization CSV
 
@@ -54,4 +54,4 @@ The example baseline path in the proposal is `h1-a1-d1-c1-d3-a3-h5`, so these li
 - Rabiya: controller graph, host tracking, Dijkstra, policies, flow installation and flow records.
 - Dinnar: port-statistics polling, utilization calculation, link failure detection/recovery and terminal controller view.
 
-The complete group demo still depends on the controller and statistics components being merged and tested together.
+The components are merged. Rehearse the current build on the demo machine; offline tests alone do not certify a working live failure demo. See SETUP_AND_DEMO.md and SUBMISSION_CHECKLIST.md for remaining acceptance checks.

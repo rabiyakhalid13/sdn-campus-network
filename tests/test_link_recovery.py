@@ -112,3 +112,52 @@ class RecoveryTests(unittest.TestCase):
         self.assertFalse(c.barriers)
         self.assertFalse(c.pending)
         c._release_packet.assert_not_called()
+
+    def recovery_events(self, messages):
+        import json
+        return [json.loads(line.split("RECOVERY_EVENT ", 1)[1])
+                for line in messages if "RECOVERY_EVENT " in line]
+
+    def test_timing_is_deduplicated_and_waits_for_all_barriers(self):
+        c = self.controller
+        self.acknowledge()
+        with self.assertLogs(c.logger, level="INFO") as capture:
+            c.handle_link_failure(1, 2, "PortStatus")
+            c.handle_link_failure(2, 1, "LinkDelete")
+            self.assertEqual([x["event"] for x in self.recovery_events(capture.output)],
+                             ["detected"])
+            self.acknowledge()
+        events = self.recovery_events(capture.output)
+        self.assertEqual([x["event"] for x in events], ["detected", "confirmed"])
+        self.assertEqual(events[0]["recovery_id"], events[1]["recovery_id"])
+        self.assertEqual(events[0]["source"], "PortStatus")
+        self.assertEqual(events[0]["affected_directions"], 2)
+        self.assertGreaterEqual(events[1]["elapsed_ms"], 0)
+        self.assertGreaterEqual(events[1]["epoch"], events[1]["detected_epoch"])
+
+    def test_partition_logs_no_route_not_confirmation(self):
+        c = self.controller
+        self.acknowledge()
+        c.graph.set_link_down(1, 3)
+        with self.assertLogs(c.logger, level="INFO") as capture:
+            c.handle_link_failure(1, 2)
+        self.assertEqual([x["event"] for x in self.recovery_events(capture.output)],
+                         ["detected", "no_route"])
+
+    def test_unaffected_failure_has_no_repair_time(self):
+        c = self.controller
+        self.acknowledge()
+        with self.assertLogs(c.logger, level="INFO") as capture:
+            c.handle_link_failure(1, 3)
+        self.assertEqual([x["event"] for x in self.recovery_events(capture.output)],
+                         ["detected", "unaffected"])
+
+    def test_failed_installation_is_not_timed_as_success(self):
+        c = self.controller
+        self.acknowledge()
+        with self.assertLogs(c.logger, level="INFO") as capture:
+            c.handle_link_failure(1, 2)
+            for job_id in list(c.pending):
+                c._finish_job(job_id, False)
+        self.assertEqual([x["event"] for x in self.recovery_events(capture.output)],
+                         ["detected", "cancelled"])

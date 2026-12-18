@@ -1,0 +1,5 @@
+# Office documents and PDFs must not be text-diffed or line-ending converted.
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.png binary

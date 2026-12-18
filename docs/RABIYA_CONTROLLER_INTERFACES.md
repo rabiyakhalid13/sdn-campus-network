@@ -166,3 +166,15 @@ See verification/rabiya-offline-tests.md and
 verification/rabiya-live-forwarding.md for recorded checks.
 These notes describe interfaces, not proof that all failure/performance
 requirements have passed.
+
+## Submission-review additions
+
+`handle_link_failure(switch1, switch2, event_source="direct")` accepts an optional
+event-source label; existing two-argument callers remain valid. A physical up-to-down
+transition opens one `RECOVERY_EVENT` JSON record. PortStatus/LinkDelete duplicates
+do not open another interval. A confirmed event is emitted only after all installation
+barriers reply. `unaffected`, `no_route`, `install_failed` and `cancelled` are not
+successful repairs. Logs include epoch timestamps and a monotonic elapsed interval.
+The terminal view refreshes every two seconds. See SETUP_AND_DEMO.md for a fresh
+side-by-side ping/controller measurement command. These additions do not retroactively
+measure the supplied 60 trials.

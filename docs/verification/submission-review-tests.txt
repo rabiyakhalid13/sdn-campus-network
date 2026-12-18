@@ -1,0 +1,70 @@
+Submission review: baseline main ee41134; modified build tested in sandbox.
+Interpreter: CPython 3.9.25; Ryu 4.34; eventlet 0.30.2.
+These are offline/simulated-switch tests, not new live Mininet measurements.
+
+test_csv_logging (test_csv_logger.TestCSVLogger) ... ok
+test_existing_file (test_csv_logger.TestCSVLogger) ... ok
+test_directional_samples_and_missing_data (test_dashboard.DashboardTests) ... ok
+test_pending_and_active_routes_and_recent_events (test_dashboard.DashboardTests) ... ok
+test_custom_directional_weights (test_dijkstra.DijkstraTests) ... ok
+test_equal_cost_path_is_deterministic (test_dijkstra.DijkstraTests) ... ok
+test_failed_link_avoided_both_directions (test_dijkstra.DijkstraTests) ... ok
+test_invalid_weights_rejected (test_dijkstra.DijkstraTests) ... ok
+test_same_source_and_destination (test_dijkstra.DijkstraTests) ... ok
+test_shortest_hop_path (test_dijkstra.DijkstraTests) ... ok
+test_unknown_endpoints (test_dijkstra.DijkstraTests) ... ok
+test_unreachable_destination (test_dijkstra.DijkstraTests) ... ok
+test_cost_order (test_dijkstra.MinHeapTests) ... ok
+test_empty_heap (test_dijkstra.MinHeapTests) ... ok
+test_equal_cost_uses_smaller_switch_id (test_dijkstra.MinHeapTests) ... ok
+test_push_after_pop (test_dijkstra.MinHeapTests) ... ok
+test_parse_iperf_json (test_hassan_components.ResultParserTests) ... ok
+test_parse_ping_recovery_gap (test_hassan_components.ResultParserTests) ... ok
+test_inter_access_hosts_are_reachable (test_hassan_components.TopologyTests) ... ok
+test_required_node_and_link_counts (test_hassan_components.TopologyTests) ... ok
+test_two_example_paths_are_link_disjoint (test_hassan_components.TopologyTests) ... ok
+test_dashboard_tracks_failure_confirmation_and_rediscovery (test_link_recovery.RecoveryTests) ... ok
+test_established_pair_recovers_without_packet_in (test_link_recovery.RecoveryTests) ... ok
+test_failed_installation_is_not_timed_as_success (test_link_recovery.RecoveryTests) ... ok
+test_partition_during_installation_cleans_pending_routes (test_link_recovery.RecoveryTests) ... No bidirectional path for 00:00:00:00:00:01 -> 00:00:00:00:00:02
+ok
+test_partition_logs_no_route_not_confirmation (test_link_recovery.RecoveryTests) ... ok
+test_timing_is_deduplicated_and_waits_for_all_barriers (test_link_recovery.RecoveryTests) ... ok
+test_unaffected_failure_has_no_repair_time (test_link_recovery.RecoveryTests) ... ok
+test_confirmed_time_and_ping_gap_remain_distinct (test_recovery_comparison.RecoveryComparisonTests) ... ok
+test_no_record_remains_missing (test_recovery_comparison.RecoveryComparisonTests) ... ok
+test_unaffected_is_not_reported_as_zero_ms_repair (test_recovery_comparison.RecoveryComparisonTests) ... ok
+test_multiple_ports (test_statistics_monitor.TestStatisticsMonitor) ... ok
+test_poll_statistics (test_statistics_monitor.TestStatisticsMonitor) ... ok
+test_process_port_stats_reply (test_statistics_monitor.TestStatisticsMonitor) ... ok
+test_request_port_stats (test_statistics_monitor.TestStatisticsMonitor) ... ok
+test_reset_statistics (test_statistics_monitor.TestStatisticsMonitor) ... ok
+test_update_graph_utilization (test_statistics_monitor.TestStatisticsMonitor) ... ok
+test_destination_to_source_order_both_directions (test_flow_manager.FlowManagerTests) ... ok
+test_disconnected_switch_rejected (test_flow_manager.FlowManagerTests) ... ok
+test_down_link_rejected_before_sending (test_flow_manager.FlowManagerTests) ... ok
+test_flow_removed_retires_remaining_direction_rules (test_flow_manager.FlowManagerTests) ... ok
+test_host_invalidation_and_pair_replacement (test_flow_manager.FlowManagerTests) ... ok
+test_link_lookup_is_physical_and_returns_copies (test_flow_manager.FlowManagerTests) ... ok
+test_loop_empty_and_mismatched_endpoints_rejected (test_flow_manager.FlowManagerTests) ... ok
+test_ports_timeouts_matches_and_removed_flag (test_flow_manager.FlowManagerTests) ... ok
+test_reverse_can_use_a_different_route (test_flow_manager.FlowManagerTests) ... ok
+test_single_switch_route (test_flow_manager.FlowManagerTests) ... ok
+test_switch_invalidation (test_flow_manager.FlowManagerTests) ... ok
+
+----------------------------------------------------------------------
+Ran 48 tests in 0.034s
+
+OK
+
+Topology definition is valid.
+10 switches, 8 hosts, 17 inter-switch links and 8 host links: OK
+Two link-disjoint h1-to-h5 paths: OK
+Example inter-switch path 1 (h1 to h5): h1 -> a1 -> d1 -> c1 -> d3 -> a3 -> h5
+Example inter-switch path 2 (h1 to h5): h1 -> a1 -> d2 -> c2 -> d4 -> a3 -> h5
+
+No broken requirements found.
+
+Startup smoke test: ryu-manager loaded CampusController, OFPHandler and Switches;
+reported Routing policy: hop_count and listened on TCP 16655. No switches connected.
+Process stopped after smoke test. No live failover result is claimed.

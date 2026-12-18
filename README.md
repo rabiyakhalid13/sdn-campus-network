@@ -8,7 +8,7 @@ load-aware routing and measures recovery from link failures.
 
 [Read the final group report (PDF)](docs/final-group-report.pdf) or [open the editable Word version](docs/final-group-report.docx).
 
-Rabiya Khalid, Muhammad Hassan and Dinnar Haider completed the experiments on an Ubuntu laptop on 9 December 2026. The controller discovers switches and hosts, installs bidirectional IPv4 routes, monitors directional link utilization and recalculates affected routes after a link failure.
+The group recorded experiments on an Ubuntu laptop on 9 December 2026. The controller discovers switches and hosts, installs bidirectional IPv4 routes, monitors directional link utilization and recalculates affected routes after a link failure.
 
 | Scenario | Conditions per policy | Completed trials |
 | --- | --- | ---: |
@@ -67,14 +67,27 @@ For a new live experiment batch, use a separate working copy with a fresh result
     └── reports/figures/          # Generated plots
 ```
 
+## Submission package and reproducibility
+
+- [Final submission checklist and remaining live checks](docs/SUBMISSION_CHECKLIST.md)
+- [Isolated setup and short live demo](docs/SETUP_AND_DEMO.md)
+- [Presentation](docs/final-presentation.pptx)
+- [External tools and references](docs/REFERENCES.md)
+
+The historical 60-trial dataset is preserved unchanged. New timing instrumentation
+and a two-second dashboard are submission-review fixes, not evidence that the
+historical batch used them. Fresh recovery timestamps require a new live run.
+
 ## Verify the topology and run offline tests
 
 Run these commands on a compatible Ubuntu system from the repository root:
 
 ```bash
-bash scripts/setup_ubuntu.sh
+# No installation is needed for the dependency-free tests.
 python3 scripts/validate_topology.py
-PYTHONPATH=src python3 -m unittest discover -s tests -v
+python3 scripts/run_tests.py
+# In a compatible controller environment, require all Ryu-dependent tests:
+# .venv-controller/bin/python scripts/run_tests.py --require-ryu
 ```
 
 The offline topology check should report 10 switches, 8 hosts, 17 inter-switch
@@ -82,13 +95,19 @@ links, 8 host links and two link-disjoint example paths between `h1` and `h5`.
 
 ## Start the network
 
+The commands below assume an already configured, dedicated laptop environment.
+For isolated installation and the port-6655 VM demo, follow
+[SETUP_AND_DEMO.md](docs/SETUP_AND_DEMO.md). Do not run system setup scripts over
+a working VM without reviewing their package/service changes.
+
+
 From the repository root, start the controller with the F8 terminal dashboard:
 
 ```bash
 PYTHONPATH=src CAMPUS_DASHBOARD=1 ryu-manager --observe-links --ofp-tcp-listen-port 6653 src/campus_sdn/controller/ryu_controller.py
 ```
 
-Every five seconds the controller prints switch connectivity, link ports and
+Every two seconds the controller prints switch connectivity, link ports and
 directional transmit utilization, IPv4 routes, and the ten most recent events.
 Forward follows the displayed left-to-right link order. A dash means no current
 measurement is available. A sample older than five seconds is marked stale.
@@ -135,7 +154,7 @@ statistics from Dinnar's module.
 
 ## Run the recovery demo and 60 trials on the laptop
 
-The laptop uses separate Python environments for the Ubuntu Mininet bindings
+The recorded experiment laptop used separate Python environments for the Ubuntu Mininet bindings
 and the Ryu controller. The experiment interpreter is `.venv/bin/python`
 with system packages enabled. The controller runs in `.venv/controller`
 with Python 3.9.25, Ryu 4.34 and eventlet 0.30.2. The analysis interpreter

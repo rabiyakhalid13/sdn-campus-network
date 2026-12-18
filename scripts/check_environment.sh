@@ -3,8 +3,8 @@
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUTPUT="${ROOT}/docs/environment.txt"
-mkdir -p "${ROOT}/docs"
+OUTPUT="${1:-${ROOT}/results/environment-$(date +%Y%m%d_%H%M%S).txt}"
+mkdir -p "$(dirname "$OUTPUT")"
 
 {
   echo "Capture date: $(date -Is)"
