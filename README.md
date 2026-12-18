@@ -8,7 +8,7 @@ load-aware routing and measures recovery from link failures.
 
 [Read the final group report (PDF)](docs/final-group-report.pdf) or [open the editable Word version](docs/final-group-report.docx).
 
-Rabiya Khalid, Muhammad Hassan and Dinnar Haider completed the experiments on an Ubuntu laptop on 9 December 2026. The controller discovers switches and hosts, installs bidirectional IPv4 routes, monitors directional link utilization and recalculates affected routes after a link failure.
+The group recorded experiments on an Ubuntu laptop on 9 December 2026. The controller discovers switches and hosts, installs bidirectional IPv4 routes, monitors directional link utilization and recalculates affected routes after a link failure.
 
 | Scenario | Conditions per policy | Completed trials |
 | --- | --- | ---: |
@@ -67,14 +67,27 @@ For a new live experiment batch, use a separate working copy with a fresh result
     └── reports/figures/          # Generated plots
 ```
 
+## Submission package and reproducibility
+
+- [Final submission checklist and remaining live checks](docs/SUBMISSION_CHECKLIST.md)
+- [Isolated setup and short live demo](docs/SETUP_AND_DEMO.md)
+- [Presentation](docs/final-presentation.pptx)
+- [External tools and references](docs/REFERENCES.md)
+
+The historical 60-trial dataset is preserved unchanged. New timing instrumentation
+and a two-second dashboard are submission-review fixes, not evidence that the
+historical batch used them. Fresh recovery timestamps require a new live run.
+
 ## Verify the topology and run offline tests
 
 Run these commands on a compatible Ubuntu system from the repository root:
 
 ```bash
-bash scripts/setup_ubuntu.sh
+# No installation is needed for the dependency-free tests.
 python3 scripts/validate_topology.py
-PYTHONPATH=src python3 -m unittest discover -s tests -v
+python3 scripts/run_tests.py
+# In a compatible controller environment, require all Ryu-dependent tests:
+# .venv-controller/bin/python scripts/run_tests.py --require-ryu
 ```
 
 The offline topology check should report 10 switches, 8 hosts, 17 inter-switch
@@ -82,13 +95,19 @@ links, 8 host links and two link-disjoint example paths between `h1` and `h5`.
 
 ## Start the network
 
+The commands below assume an already configured, dedicated laptop environment.
+For isolated installation and the port-6655 VM demo, follow
+[SETUP_AND_DEMO.md](docs/SETUP_AND_DEMO.md). Do not run system setup scripts over
+a working VM without reviewing their package/service changes.
+
+
 From the repository root, start the controller with the F8 terminal dashboard:
 
 ```bash
 PYTHONPATH=src CAMPUS_DASHBOARD=1 ryu-manager --observe-links --ofp-tcp-listen-port 6653 src/campus_sdn/controller/ryu_controller.py
 ```
 
-Every five seconds the controller prints switch connectivity, link ports and
+Every two seconds the controller prints switch connectivity, link ports and
 directional transmit utilization, IPv4 routes, and the ten most recent events.
 Forward follows the displayed left-to-right link order. A dash means no current
 measurement is available. A sample older than five seconds is marked stale.
@@ -133,11 +152,13 @@ The analysis script saves tables under `results/raw/` and figures under
 `results/reports/figures/`. The runner measures the highest directional utilization during the
 iperf3 transfer, using its start timestamp and receiver duration. For S2 it
 counts only samples within the overlap of both transfers. S3 records the link
-and failure command time in each new run's `injection.json`.
+and failure-command start in each new run's `injection.json`. The detailed
+`failure_injection.json` request bracket is also retained for the recovery
+comparison tool. These are future-run changes; historical measurements stay unchanged.
 
 ## Run the recovery demo and 60 trials on the laptop
 
-The laptop uses separate Python environments for the Ubuntu Mininet bindings
+The recorded experiment laptop used separate Python environments for the Ubuntu Mininet bindings
 and the Ryu controller. The experiment interpreter is `.venv/bin/python`
 with system packages enabled. The controller runs in `.venv/controller`
 with Python 3.9.25, Ryu 4.34 and eventlet 0.30.2. The analysis interpreter
@@ -156,8 +177,8 @@ sudo systemctl enable --now openvswitch-switch
 /usr/bin/python3 -m venv --system-site-packages .venv
 .venv/bin/python -m pip install pandas==2.3.3 matplotlib==3.11.2
 python3.9 -m venv .venv/controller
-.venv/controller/bin/python -m pip install 'pip<25' setuptools==67.6.1 wheel
-.venv/controller/bin/python -m pip install --no-build-isolation ryu==4.34 eventlet==0.30.2 dnspython==1.16.0
+.venv/controller/bin/python -m pip install pip==24.0 setuptools==58.0.4 wheel==0.43.0
+.venv/controller/bin/python -m pip install --no-build-isolation -r requirements-controller-py39.txt
 .venv/controller/bin/ryu-manager --version
 sudo bash scripts/run_laptop_experiments.sh
 ```

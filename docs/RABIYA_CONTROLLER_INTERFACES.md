@@ -166,3 +166,29 @@ See verification/rabiya-offline-tests.md and
 verification/rabiya-live-forwarding.md for recorded checks.
 These notes describe interfaces, not proof that all failure/performance
 requirements have passed.
+
+## Submission-review additions
+
+`handle_link_failure(switch1, switch2, event_source="direct")` accepts an optional
+event-source label; existing two-argument callers remain valid. A physical up-to-down
+transition opens one `RECOVERY_EVENT` JSON record. PortStatus/LinkDelete duplicates
+do not open another interval. A confirmed event is emitted only after all installation
+barriers reply. `unaffected`, `no_route`, `install_failed` and `cancelled` are not
+successful repairs. Logs include epoch timestamps and a monotonic elapsed interval.
+The terminal view refreshes every two seconds. See SETUP_AND_DEMO.md for a fresh
+side-by-side ping/controller measurement command. These additions do not retroactively
+measure the supplied 60 trials.
+
+### Experiment CSV contract (retained after preparation-note cleanup)
+
+The runner sets `SDN_RUN_ID` (label), `SDN_RESULTS_DIR` (per-run log directory),
+`SDN_POLICY=hop|load`, and `SDN_STATS_CSV` (utilization destination). The controller
+currently consumes the policy and stats destination; do not assume it consumes
+the two labeling variables. Utilization rows use the schema
+`timestamp,src_switch,src_port,dst_switch,dst_port,utilization`, with epoch timestamps
+and utilization fractions in [0,1]. The runner selects samples in the iperf
+measurement window (the intersection of both transfers for S2). An absent CSV
+remains missing; no in-window samples cause an explicit error. Historical results
+are not automatically rewritten. `injection.json` retains the simple PR11 format;
+`failure_injection.json` retains the detailed request bracket used by
+`experiments/compare_recovery.py`.

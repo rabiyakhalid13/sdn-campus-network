@@ -196,6 +196,23 @@ def read_max_utilization(stats_path, *traffic_files):
     return max(values)
 
 
+def write_failure_metadata(run_dir, failure_link, failure_epoch, request_started):
+    """Keep PR11's short metadata and the detailed timing-comparison format."""
+    returned_epoch = time.time()
+    duration_ms = (time.monotonic() - request_started) * 1000.0
+    (run_dir / "failure_injection.json").write_text(json.dumps({
+        "link": list(failure_link),
+        "request_start_epoch": failure_epoch,
+        "request_return_epoch": returned_epoch,
+        "request_duration_ms": duration_ms,
+        "ping_gap_boundary": "request_start_epoch",
+        "note": "The actual link transition occurs within this request interval."
+    }, indent=2) + "\n", encoding="utf-8")
+    (run_dir / "injection.json").write_text(json.dumps({
+        "epoch": failure_epoch, "link": list(failure_link)
+    }, indent=2) + "\n", encoding="utf-8")
+
+
 def start_iperf_server(host, port):
     return host.popen(
         ["iperf3", "-s", "-p", str(port)],
@@ -451,10 +468,9 @@ def run_scenario(args):
             start_time = time.monotonic()
             time.sleep(max(0.0, args.failure_at - (time.monotonic() - start_time)))
             failure_epoch = time.time()
+            request_started = time.monotonic()
             apply_link_failure(network, failure_link)
-            (run_dir / "injection.json").write_text(json.dumps({
-                "epoch": failure_epoch, "link": failure_link
-            }))
+            write_failure_metadata(run_dir, failure_link, failure_epoch, request_started)
             failed_links = 1
             wait_for_client(client, client_file, args.duration + 20)
             stop_process(ping_process)

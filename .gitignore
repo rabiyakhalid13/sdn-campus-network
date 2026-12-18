@@ -232,3 +232,8 @@ docs/environment.txt
 
 # Local isolated Mininet environment
 /.venv-mininet/
+
+# Additional isolated reviewer environments
+/.venv-controller/
+/.venv-network/
+/.venv-analysis/
